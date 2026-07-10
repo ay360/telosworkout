@@ -1,151 +1,390 @@
+export type ExerciseImage = {
+  thumbnailUrl: string
+  fullsizeUrl: string
+}
+
 const exerciseMedia: Record<string, string[]> = {
   'Bench Press': [
     'https://images.openai.com/static-rsc-4/Ns1ReKkFBAc5h6S9BhQv4DYkJ7MacqtvsFFrEbgNQ_Hn6NeFCCJ6MiZtafYCK4MuhNpyi5LxpSFoHMYTOu0ZOPHR32P4kiU-U9iInhcad5Na22sPUS0WggTVKROwQ3HX-VVqmftnkKbxtUKjXDGO87neJpaR2QSPad6XH58SRk4?purpose=inline',
+    'https://images.openai.com/static-rsc-4/NKLgg3tjH6bgaZZk2ES0dFrqqXYGc-w53Z-sPDie0GKyJX7YhgWcxZ1QqHW9MaF65xFGCeyLza3I66lbVG7gw3lTKJrBCmu1RcwabF5pMpcVifua-cYv_kbJZv4PnoXLzIKt-vROMqvySXGqu8cBakw2rHVXwZy5Cot0e0k3GfsagFrpk6QqfJoqb2EEXgsL?purpose=fullsize',
     'https://images.openai.com/static-rsc-4/J3fFR_npDFORMoUNJd5ZcVcBqyF_7XH0Z3sqqbNfHHTfVYDAX_vGCTKj5TDWLZBM1S_zafA0nKhHBaxMcMV8AIXDf5H5WQTjpzUovTMvVpJKBdM5pPb_SoV-fm7YpACgyAPRUgrJ1n28vyqpXLURoZWKGUVVe5KK7WuJ1vIObSw?purpose=inline',
+    'https://images.openai.com/static-rsc-4/9l-Ko3S4k6vAIXMw0Du2ClGV2D_Z3lzvkt2-3npkOyLYCawrhfB7qlIUHSfQbXblE8PUm9X12i_bHIrgo7MxHYkuntFB2lhw0xd-SVBopLkEzHqocPU_q7mbaS98fSLzwsXmSMmLWfuuaS6QmhEk13NznCjOGMsOGFu0Q7JxMCejyOzlJlIgf4rwIbmgMwia?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/Pg1ySu-ysYPI3_McrqJoyfLrs5Nnl5Y2--hZG2MGIUznGvnDm5KVSC1WX_l-nTNftQhX8Hw3uZ45EzvtsqVzxEN6TWUAAD15gAm31O0ZPx0dG1rbiycxfnG6rZ4NIQDJECY5OiZprg13XEyaiAhNPnTXWP9ms2D7xuv_5dBHqb0?purpose=inline',
     'https://images.openai.com/static-rsc-4/gt7OCtAK4_zf5JxnIMisNjnxe-nYi7fcDw5o7tTpDrHbfOqIzvUsB-Ckq_N4XTlOVZKn4t9Vyy5JoW53_e3K05ip3O3rC9tS953izQz1gP4FOlPjQUCEHOdeV3mhkexM7IB5HSSWqR-fv7lu2iKC_eYe6b7QFlZrwNOy2j2vJCYxpHL_2xnIT7BLQ66Tm7ex?purpose=fullsize',
   ],
   'Incline Dumbbell Press': [
+    'https://images.openai.com/static-rsc-4/alu7m73hriqOlDcGhCXfp0WV-eow0rcnuOhCigmXy86ttbO_v3tKQQn7DcRcdhc6MHIKRhl1SoWRurZxS1WUtnthu72aXFgAP6TM8e69wW155ZMwiWZ3rtrc5KaLpSeDGesiJlr1MNMjJg1LfRZSzZSP4HfnLuCW2QQ4i74Dbas?purpose=inline',
     'https://images.openai.com/static-rsc-4/gH6d-24XQ8uKTCJ2CxFNTzxYl5Ur-RC5GgABWeHCaMBRzHhAFyynFacCbQYvjXsplCGx0AJWfOzH4Qlp65CEsspirbQNlA9dLgjjLkAbOyDxt1Uatuaid_cOyhamKCvJKbPsQEHwAt53hUekMRVXlZH4WTV0VuivgR6lbN_uf34xn67-zsaSOyRN4JPHtY0h?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/sCa1oZ-q-7nDkRBKVBpDMoq6hVnN5OZR_GgVgbXV6hSsTXINu36x5eYyb_wMx7ENgaDDB5PbdvKPc4BmIlS7kiE2QQgy-4f2LS-SPFk4OSdxH0WUBHXtQdIjBadWwHvNXguQTI_hu8yr-2qcPbCaJ3sGFMDCJsrdcCJ-ware4Hc?purpose=inline',
     'https://images.openai.com/static-rsc-4/RnyawFdbXiwxaHjfcgh4fpIfjroePEXxgQ3Ktv-fk0VMEbwvBGql1fK8_kZ292cKLYaF_wEplTcCG0RO4DRrBTP5jgFHDmOZxVPIzyErNdFTfaQTI92i4cA8KQGzOcNrT86_-6os3jE7kOp2muQ9wMpr8BY1M2lzGJS2lOfS2cQ_LTV2mvbUSKa19ejmkFol?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/p0lx7oQcMUSu-2xHZYApJQxjLU4e-FJrkwRHWpj6uR_NViP1kQ9_LcINoqDm6Vl_8dkNS2mQdKCaGnYEWkg-bQzpzKdNJvSS0HbuEfBYTrs8V62AshVh0DRiNq7xb2FIGOdSPZo-1AUslp05IQCGKtzDXmoqZrxEJRT5SK3Fmhw?purpose=inline',
     'https://images.openai.com/static-rsc-4/Ag_mBa7bGKbnAoL4H1wbpdJh1Os6Xw4KGfR8CTjdLepmmF89cjT2dJ9TitquJlph0DQhRZ9dc0e3dlNtM3q8lzcBMjUjwZv12Dmp_JdWcV4LFrCw6ieacNLty3rI0_yYUbJ2s1kHDWC2ozUgDiIRrXGBvtmej-GhNitErgWUfP6qgcC2p49ihFNNRDevpZPq?purpose=fullsize',
   ],
   'Seated Shoulder Press': [
+    'https://images.openai.com/static-rsc-4/Nb_d5CvA5lmt7dyrI3qhpXZMM7qVgchKT-BZaGFFn1-VayAO8QryYEFL6hPpp2N3-ghd-Kev-Kud1GodB8lFIjs3_zLJgfLMcjfthlW4Kk3qpQvpKGuF_GHfsdUef5EW6tuAAawwq9iXYoj8zuynTsYoBEkFYtWHID4zW801l-Q?purpose=inline',
     'https://images.openai.com/static-rsc-4/6D1RWEPQIRV5FLcKwUtJuCHaHndh2-6KyaGmQZh8QZjX1rvDZJaMf_rvpIDUC49IjIqp1AVd6-ecFRypgcPEohJew3jj72HihwdXTDTFhGdrh5yLqOhnGsmI5BouSbfVtECXYvgLuP1qlkNGwvh5hfFqwHLabRvDHAd8JDm_x6cK5X1HJYo-HoVr5k4I47of?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/464lv-Clif41t0cnAEWGcIJdOS_lXNOEARmWK1f_Ro7Lub5K74CtSTD_xf9BGTZv0CBaM41PxrEkWBL7Taoi8jAy6RiNb7X-MIH111VGR9l8G0-M9FUnPhdQNTZicvXNu54S-LQ8mYA0bHoPBgjdmIb0QR58_6T0x8Jk99C-c0g?purpose=inline',
     'https://images.openai.com/static-rsc-4/t6iGVcVERnQ_TX5JjJYjEnC2Dd1bJStfFUCbp3DtTmZn2Mt7iPC4PSacrg8YC-Qi9s5Z7fneZ5lIw0ZKUM5WRYwl5cOoQ4yLXvwBjlaBbmWHkpftmu8vP5g6yTBZ9P5DKofHpcSc-brD8HAxcKGyWJXxmgz0C03kWKsAWohk12PLSqJ-Cd4C7Ri-nd7Bydb8?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/79POm22iicWiZ0-Vc1tVMdQobyv7x1yWbGT2iRc6BmY4gYUxL7srhH192tcvp-FKbScY3O-JSMOig7DplKhtRMe5OY99rAzc1zdhE_qjSdwyZ2RJyYOPLbMBdXiNghVtQ5Xh1ouAgaDtp-OpQ9MniK8pHAiC1sDRH0U6qdad89M?purpose=inline',
     'https://images.openai.com/static-rsc-4/glrbqjTwUBI3U2WCIbycWOxk1aCqFTzsEDWsCiSE85lAFtwsMRseANYEG9B8IHfyGvYAZ1JJZaRg53pARLwqWsJRLZvoCuRl9M-o0VWcFXXrwhynmI1ptA5rjzqnM1sS1tv910b6Pl0UHti6l93chN6hQsC560K4kSWLBbhFIRQBAT6-7z7t6YyZjmT3mSv1?purpose=fullsize',
   ],
   'Cable Chest Fly': [
-    'https://images.pexels.com/photos/3838389/pexels-photo-3838389.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/6455773/pexels-photo-6455773.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/6456153/pexels-photo-6456153.jpeg?auto=compress&cs=tinysrgb&w=800',
+    'https://images.openai.com/static-rsc-4/pkjmpvSUGxpcoKkMIi2la67eCGWWw9ZdjQReS75SpeSsL_mM5cBCmtw5YBKBbNoFB7TnlP4nX0AEdUlosPIglStF226w6Mf0Hpox0SmHqB_Fckfd1RFOryV3vhbwRojTySikP2Dhhmne04GiEK5_7aNuQjSFoA6Z4o7FxpAhLzo?purpose=inline',
+    'https://images.openai.com/static-rsc-4/MStm0d7hChHcuBOxW9AgNGyzxiYMRnIMXwBEjQOc-dFD-eCI2LOt-h6fubmHwJNaqw676PE_nBVvwnwpY_YIV8xm_Nz1SwhwsTM4uVuB5gVHZxUegaLBIGdI-Vyy44q5CCSen0SgGDaThG7EOrVjA8ZKwF8xNJMpm-IR3ucqaNv2cVdqbmOw5VD50pYiuMyw?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/KsdYb_j5WoQ0i4z5yk0yl81qDYqHMuHo5qPIQ4k8WMhr1qif36ii7HtYjnbEx17ZpYEKpJUhv1MspgG_St-IqOvB1GMd9dqDjdskbQUnNZQI2qk2Rirrd2nvCKKH5UE2opaAbrnA0K7ugOjLZ0YNpr_dNWpYRcaR2I2Shy4LHR4?purpose=inline',
+    'https://images.openai.com/static-rsc-4/5g0AR76OY_L7jtl_h2Wv2AHXb9GYIy9XmD81RIvXw_qvY0fhrwMoQeuJ6w7ebSr0QH5JaF-kpZ4POeHgo3AwMS2AEmAbaKFSGrLn4IifPkwvTo9NRNnND1i3N_a_t2nrvTvEznij9O5mOPsqkA0pFm9cr2yBkPwV_daAHqJ9oO-OAd-HqcBLRp-ZdIyFUG-N?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/3W1EXet_0Hh73XL2XeEWNETMleV0e5Lf97ITZTdkvGJ7Wwcal-GvvA-t35IKnadW7Cy8_4z1LsPi3jpR8Jz9uMERzXrce3cnd39_bsPBYAL2SCnF-OBN3Dao_us1etIbnmx6utj9j8j7NjA13UFYZ70KlaylwItVtXrCRc0e_og?purpose=inline',
+    'https://images.openai.com/static-rsc-4/teAD55prH3BK3jSCKIUg7EK9-QhJoAJP9gZbHjr0dMHx-IF4uPlX2nNqt1SFTU2KP8f4IRBnjj0Lfkiae7cw9coTpdwnfMLrh0T6SOAvdxsSZIm5jrkhGSaZw3unTLwKvnp6qw4QmJ0rIxzqrnjyLcNuxPL9oPcOHFGcuX_qIswjz3c_zZ_oRkIvIapgqsY4?purpose=fullsize',
   ],
   'Triceps Pushdown': [
-    'https://images.pexels.com/photos/6550828/pexels-photo-6550828.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/6550863/pexels-photo-6550863.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/6550857/pexels-photo-6550857.jpeg?auto=compress&cs=tinysrgb&w=800',
+    'https://images.openai.com/static-rsc-4/e9DIjmXtOZc9x31F2wWlXNLCaFa2uSKa2b_GwznBF2DXL_okEC0OVzFzVqZZozrGD8bVfP3021DSwV-_j5J_r3trSJsFOgPSZlz9Xcd2w-56C_zSxQ26YoX_xaIDEsfDmYmoaBQb-RC0oS8in-G2EvpnLMpSU4US_aKO6x83jpc?purpose=inline',
+    'https://images.openai.com/static-rsc-4/acT2Yd4s72Od6oz0kcIK3yh4Obdx_cMC_yVBKVFTDTT-TuqeOQcCPbf8FWcVdp4bBdWLsmJ2uNNG8sUNDNmXR0Ig54A3XF5buz0yXDatWzd8MLJAtLwVjag3_kJrkcBvCxyec-1-G3LX6l_W0SeO8oA3RqhVZqdfzRdU_pCXm0hUWlLweBrd7HdGIRbxFsow?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/CD8T5eufXPlKU3FqSi474wDjOb7dlEuXWVVbQ0AYHM-BecLEC5WW-8risD6LxYHh6lhxEFR6sX-bauPkxFvL_nI7o4ZKJal7bCqfvAPnPW1K_L7gzbY0QUHa5osBBpOZX2W_KVVtwrf6PDzlJ2OD6g80Ony2BWB1PbuKL81b9tc?purpose=inline',
+    'https://images.openai.com/static-rsc-4/zDOXlbiTOsuvxyjgT1pBQxoLZz4k6J-i8SaO8ccIEdroWqzOgq4XAomTsnz24_yaAlYILC8r8QEG9mt6O3QjPv2UDWvTMQLYxbib_9DL_tvUAzT8k_YVNyzK-XBW3S1IRAd0SxOlaioLFb-TIS2BPmg1nGCguymqtv3KYW1JxRiDAvUUWr18iqiCIMHM9I6x?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/V-fD22pV5QbXezx02PzKp1ny3qFwmU3SYw2MIFckfru_Ny-KYib0-a1p4MMqkqgAk2FcSRcBDmhpYuu41Eru81SOf0o1ZRt8136jumrrjhQOtr5zPLoN--BVKkJmEGDEFtz9AFWg0HUR88eJFC1cnhxZzOYxSAmxLyOE_vAypjI?purpose=inline',
+    'https://images.openai.com/static-rsc-4/Wot7VuTb1B_X5fjUOzThXKMZrclpx8v0zfCcTz_2DggaLCoL2M32eMwMh4r_waIt3v7qnVWyhyOiI7uKdpcnY4lM3iN9zFjn5b5xNBAnrtvORmto69_hFtCZMtXFg3J9AYoT1xTf7bL11nuTtNrYA44h0owXk3OqYLEMC9pmiQ4jjeZcHe6OpF3sfu5mc045?purpose=fullsize',
   ],
   'Leg Press': [
-    'https://images.pexels.com/photos/4720262/pexels-photo-4720262.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/3757942/pexels-photo-3757942.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/7991947/pexels-photo-7991947.jpeg?auto=compress&cs=tinysrgb&w=800',
+    'https://images.openai.com/static-rsc-4/578SVXq0QDTKaufaXYAHTMufu6ytSZwSyL1_30Mq63eOeliVSWTCfgaAoAovTj5eKKWbzjQ3nlhL0OtWg0ptrLt1Xo36NtTHEj6-L2i5akaN1Y_-hX4fNeDAQcKJufcvSAkaefSiifTUW0ZVAq048i2RUodCea5cEZhB-FLfj1M?purpose=inline',
+    'https://images.openai.com/static-rsc-4/I959XPOv43syOUm0MZvmYaLd_ON8sVKf08yn3t96rgXRr0FdrQ03kMK1B18rD3rBVJ6N_um224AEek92sqXWqsgVaMKKRKH6nXMvyAjvQl_Yq5wAVnX_zczztSGmpriTjdyLBtTjs4FkcR-xqo4WfX-QPELBEN2qYf8PqflIsJqqOg9IpTpICjqyrmmbIRoy?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/Osksmc7jhlRw2RO7UTSB3atZfJVcjwHoFzIuKjvPoPIX8dkFszvT7RhLmgNIAFGHL9AeGC6lEmdGBc60lcHtGe5cun2ZTLku8O_-zdOGxSj25BOc9xL3YsKCtTgGnaOelX93J1Aidtk6SecJ67PL4vLvX9h851xY0Gpp4tT1LNs?purpose=inline',
+    'https://images.openai.com/static-rsc-4/2bKwvL1o3y8PWS6hL_POpvMY-u2ieZyuOp-wyv6yX0oAMQgBYS87hlMu7qAAUK90tY_FZIv4ciEjGl9vOK0P45NokSgMknd8ZSQILhz81T3eq2zAxV5iT-XD2XNK6tXxUbYGFWgtnGzEr1hY9NnTCvzYxmkzTVFt6ARgJixLteD6reYR-Tx8hyE2cXDiuV95?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/K0biPSYuPPUOuVve0imY7k9vfqhx-qWJK40rKB7eSbhNLBA53ddtf65grcbkuUDn14q0Nbq0sZS660aslbfcY0RXadDzim5SND4QqKmbMSvUi-IhvdjfTZsekVHK3rtNdSp8VuHaF141vcerKQC7Y8iKvYZxkddSw4u60SYmpHI?purpose=inline',
+    'https://images.openai.com/static-rsc-4/b3CQiEI96G6EqmplTzn0-DH1FZusKmHlqH5QWC3lmWdoieBmkMJy9sibn_hs6WDKrujz2wpq9yELHUy0vG2kin7xNJ1WDjC2P_l4PlMAEuAF1BIjea4HRpPQu6daoIyEPqUwfszcHzXU3VSBCPGkwve-8Bhjw_BvDz9QQ2ME3J8r0t_Gjfh2T7jZhBLv25zE?purpose=fullsize',
   ],
   'Romanian Deadlift': [
-    'https://images.pexels.com/photos/6456308/pexels-photo-6456308.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/7991679/pexels-photo-7991679.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/6551170/pexels-photo-6551170.jpeg?auto=compress&cs=tinysrgb&w=800',
+    'https://images.openai.com/static-rsc-4/iVyB9B2gW-lscSYwBnYEDVE4mYa8AuhFzo4ywVBDnMmd3oZDoD0KGjHKArJsq1VmMJjfgPrpZVuVl94SC9uPK99rRpgf0ucjboEWCOB6qm4QsYQEelNcl4GM1I8bvvWkFTNThjASAs4djVSS10-K_B30mWqSFdChWdKBRjiz2Ck?purpose=inline',
+    'https://images.openai.com/static-rsc-4/IaQlqPD0XD3QnHsNugy05TQPqIEn4sEFP7Z4zZ3ZqMwY3MJ-4wS5GpVS_nE-4nBZT8UnYY3csuAKFH4qxobfEMIpACAmbCqTTdGPLzS4bMs59LHAqr04aiV-z5Xl1wjzBMm2xQLZ0bAy-tdjQSxRCMPX58YZryZd2DZu4-IbCFP9ca_pWwVtOb1eOhHOPbLI?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/745c61XIBl8ejvmEz6VgMbw4c7Y8ardVYQcWHDnrjaOyaHalS-pmzUI_riaIq28hNhgOVSOl9R1-Fyh4ZfvPjyhZGXOd4a6ik1BuCF15cM-8UlA48JCeJAY57rGspjbVdivixxWpFfv6BDqsNSBXgdNiQ1OnqAmLd2AAUOmXcrI?purpose=inline',
+    'https://images.openai.com/static-rsc-4/DDatK3dd2uX_eTT6YebdR4VSJQKC2kZ3mGxN5wlkVgElvT3GluuBjQXS1ihaxhfOkhGeNtcl5i_nvzWHyUmXrD7_78KykBqs9aD2TJb6GSU-9mRKx3o2GiiPy_SOWZXKI8cUSicBgeMsYlx_M5RFaRIQbVRyTo76qfL2iu8rznKww-FOBTvA8qrldYlrjXIK?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/LjCHTgTn9HQ1-YmCO-4LzP3WS46Uo9LSC_NI0LStBrEdtPo1IsuHpTiZVFf0NGc23hLD1qjMB5jD_ihvH0D_szYGXTzVnvSImgAPSV5rDPLqgcLdTIo_1opdC0V86ORcPi1NPq5cwbu3WI-HfI0JueqyOhRchemV3-6GsIflBOs?purpose=inline',
+    'https://images.openai.com/static-rsc-4/yf114SXf_hNlODEw_dkd4ePWtYzZE8OyWbiiRQOKtZPP_YBz49QbquPrGUdT9dCH4X2toqvbT0XceNro6zI9K_ymQap2OOkcux8xEV9Bg3FjQD-jvMmfGQ63nWrT2L9bxz0z2LzdUbf0H2ThfRAeUjI2gUUKFNwV1gSUYlqLb6UPuQ4KppOTfc_EFgYI2WMf?purpose=fullsize',
   ],
   'Hip Thrust / Glute Bridge': [
-    'https://images.pexels.com/photos/6456146/pexels-photo-6456146.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/6456292/pexels-photo-6456292.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/3757954/pexels-photo-3757954.jpeg?auto=compress&cs=tinysrgb&w=800',
+    'https://images.openai.com/static-rsc-4/QMNfkt9FijfoD8NPtdwjP3iPbkvGDx9GDWV70jh0w9C5boT9WE11hGkow7THWvMVSCRJ3IKn-lXB4KvZKxNe_kHjBTsfLmseB1EQ7BObOO4nwIUkC0EBW_NrsnfPjJlFPU1ssLl89fGljn7DTi37wLSrpRdUEFAYYDnx-6LkEQQ?purpose=inline',
+    'https://images.openai.com/static-rsc-4/jMI1IoO0rBVEt5QK9I13y6OtXrmQacbQgPjB6XqBIZeErAfhQ2l8MLq-H85VdkX5Sb65HtSYmpOqAzjceNeJ--fEe0e6hZhRtJdmhoi7cAHPNwJMtsCPJ0n_BaO4UQU-duzYmIB_RKynjdXgnh8yLnNxH-SkzbJ7uAkCtVMJRrcoEPt7cDw8_cIq3yhNsLQn?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/lki925UxDYYb5tcUraBzib4uS2UVY4aIivtUBGNWCuMgXEvjHGjETosPtsczFulbFCQULT9YttJYgYdi_P2SM8y16V0lSyT6fXzhAWmI4IeU0muZtkoBUMHpLAPTVL9w4k_6ePKjViF7ebSXhMVjYYKKJt5_GqiqSZ3aUR3Wez4?purpose=inline',
+    'https://images.openai.com/static-rsc-4/fEHw-Onc2zpGc2W_CDC4jwD66eDYCXaPmvkfQ8erRtsyFSPkVUqoKIhXmswZA44TEjoUbQDwRH2xvUp6r9_MMm5FE7zzvnIeahXKxaKpulBb2VsYI60o1hzPM065FR1jKixnOyIRWwxDUgjNFqF0oubehm4Usvo98vN346kinZ_2eNdFQr69xWho07RW4_E8?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/5lrjvIsYag5ubJ5R74KthvHnhnc8mUwMJCM611buI4roIo2k5HVBehzs0OVGWw5bcJgCx1CvFAoVUhz1QO_iTTaneExz7IKtCFHRfWu_wDjjUp6_tJOmVXlxHC1da5MFghdwPkCjYpvvv-LyBHHmC8RR67hbC-VCKumIz100t5U?purpose=inline',
+    'https://images.openai.com/static-rsc-4/qVCTuH0B2NyBqWnCRycbFAAzlQ8jxOyQ0NDWYxOOPOyQDwscHV8TIU5xi9U7iYN1Bx-IBRHkskAkkyNplTcjEmtXZMtMEepARHkAodGVpn0aFxElXfCvKf2-H_p3l2IdNb3OWCnGrmP2IbPKHy9raD4riLU0ANptmyMuIKBpIwPq3G6SeCo3vKZG5JUs_sED?purpose=fullsize',
   ],
   'Hamstring Curl': [
-    'https://images.pexels.com/photos/6456218/pexels-photo-6456218.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/6456304/pexels-photo-6456304.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/6456170/pexels-photo-6456170.jpeg?auto=compress&cs=tinysrgb&w=800',
+    'https://images.openai.com/static-rsc-4/jcgnb-emdxmiBLQDmSTpaS5BusNqM04sSN4-X84_rVb2AJceeeirONFL6W95RuNBs-g4TKlrd-HDchAoMgDDNzJECneZR3act_4bB0hf9JOTBeZh3tw9TpzVKRR6pEmtTdAGX5s6ziID_5BLLdefVkFlVqFBP2VidcDuBMD2fzw?purpose=inline',
+    'https://images.openai.com/static-rsc-4/-BRFikyFlt7Qo0fsJpwGKgWIoamszO02bUUxfFvhTFF5Yk2x4V0YGT1ZDH7aBV0PkSh4rqoGN4Sutx6PhajrGZ2DoTpoYSvjcIpbkOLV7t3Y_TsgICLBMZJqX3naXPYzgkgYAPAQUG4QLBSq0UlUV4RXHB7NOki7_y2CWvMOCPM665j2fFYOworMoxp0O1rz?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/M-i0O2KMQ9NTqDIUc8uTpIGPCdTacHm-zr9Ix5Tmn7ymfxa4CkORAHI_5DTWyScanPkZ0NfABJcx_6_hdeCGkeWm_UTtSvFS6On9FDGrDnfroK0BimJXUe1A5hips8thlyY_BUuqSfJKoZYksL3M5yL_FBwchY8b0ieZuUKBEbU?purpose=inline',
+    'https://images.openai.com/static-rsc-4/ueewfdjP5s8qd2zdUx2GNE_rn3GFfgE60BchhZD9_GbNoOgPWQvuga5HmSsSppI_VLXCmo8tx-bmdmyki_MOBSB-IuzVLosWPULpMRghXEbGNV0mxRKS4PXwmFkHT6OAkg6qj4Ez3jHpsCrbwO4Ozc_TV982G4_6eJV-YTKn8JuiOWCc8DZYzqL3UV4Hvsw3?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/yWmRY7h_CI9ECFkx98htkZIvTFL9-8MrJdberx1lZY4O00rAJqRADCXv3ir9kigkjVRFpKmzcOHxjr0_XRSK-Ox0NOV4cbBUKYkIvGS5lyBLZOXpxoAEHl14QWtdCVWerpGZx3XaEieZjws5qNfTuRzxIS1P8-w4SR4WMfjdQMk?purpose=inline',
+    'https://images.openai.com/static-rsc-4/fF1ElFnMg1lUqNG0eQyNidwAlixGcPExWZb34AANoP9IKF3zMWcyUuQTgZz7_5o_5g4LPV2Dsp4KLCawHJVJTgh6uM8EIZF-1sbf9ZNBxed9TClugwCmSoPhLA0DTheDOUhYxtn-z5tNavdSrlfE1pXM_yjLNQ3YfLceuyjbr2xs_HXii6czxdRFmQYmLnJx?purpose=fullsize',
   ],
   'Calf Raise': [
-    'https://images.pexels.com/photos/6456306/pexels-photo-6456306.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/3757374/pexels-photo-3757374.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/6455826/pexels-photo-6455826.jpeg?auto=compress&cs=tinysrgb&w=800',
+    'https://images.openai.com/static-rsc-4/v-n9ozdYpl3Fs24BbK1qozo846tQM9lD5RksqNjdZ_SHrTfzbYTRoUIKDYrw_oV0jMrSuSzIkHVE9iiHZxZSeM-mfEXnvo8iyC_0fqN2PS724CT5eaMrH_lFe7pEXkv1ZpQgM-YzsDMcUdHzpRw1En_I1KvTXwtC4VDgslwtwfQ?purpose=inline',
+    'https://images.openai.com/static-rsc-4/ZOHPqZSgW-2fAIen9dXL7D68ptr6Pbn7mnFvgRgkVOeiMdpZs7mkFxZGri1AYQEXnggtjoiXGEtBsPySQh0_E-a-bLTBCGK6t95sYInocPBuOlECiQBWymanvr92QCd5UrLZ8YWJufByuZJNXMXxBPj7xqnLhdjzyM7hOManWCnL6j_TQhkeG24GbzucOyBg?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/IjWfdTBAtXwEjTVznMpYIQpWzTn0TMd6zMCNH9Ytk9S4QRoXbJsSP-aoto_P9-s72LPnfWMUpYp_z0_4EJDiySgeNwQjFcQiV0Jqn7_W6wy4P7d7ELx6ROsKLqg_N8_ms5bo94CREb_X28TmCb8OnPiAF1NulgdW3zNu9Brntlo?purpose=inline',
+    'https://images.openai.com/static-rsc-4/sVC51uXK25tB_N3cTljKTH_WeNHys1Vqi490AH71TEXla3JD1GcUc4RRn7H6XcT6RAtkcjwgkQtYhMuz6n9ZPLJp-LSnJWy8EbSsDZqXA7XtUJPx_Zkl1yqrvpAJfmK68_nz0nCba8vGlafV_IyTlUktuu-sUoyWdwrvulLewrS7h_ertzyDTaodSrK-euJH?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/QyLKqtgXDDPEWz6Vrc-kr9FkGea0YuGXXKNXLsiQKTVSHiAxn5uV6VrVgRKQdnY5yQydFC-0e7LkwUBboP3jA_omnxMd5x091nHce_mlGSX6ql_MfjqJ7xC9E7oOfrVp0UyAsyjqH4pyM9guyvK09aFk46WXXCUNYDbd1YumCp0?purpose=inline',
+    'https://images.openai.com/static-rsc-4/BHChMFxkiT9yuoZlgWwV6UMWxngLLtLksFipCvalSzGz4B0brUqad69h6oig9mgeLA6Iu4IjngzQK9P7rxVRHGEwXyWjN-B1-MDpzKd9_gHlAv21Sf57J83pRuNmmvpTrKvvWn4pYY6qMr-tOVW6tkTyGNTNxXC3XYoLJzTfKWekBPlNutEHBuSqdeX-dsNQ?purpose=fullsize',
   ],
   'Side-Lying Leg Raise': [
-    'https://images.pexels.com/photos/4056535/pexels-photo-4056535.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/4498606/pexels-photo-4498606.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/4057112/pexels-photo-4057112.jpeg?auto=compress&cs=tinysrgb&w=800',
+    'https://images.openai.com/static-rsc-4/B7DHQXgkdq5o9o-NCQDALyp6uZNjQf1k6x6M99EOZV1tOvDbhAy4c9tcsgZIoBYT_QIDhWOxwj1SzeIyPmuUuT8VcKwxiFNE3W04UMZCPnIbWOs7okLX3f-18VJ1hdbva_hFi6_9S9hOc_hl1Hbi4mfTO4_FgZP6PWxDHFQ-jbE?purpose=inline',
+    'https://images.openai.com/static-rsc-4/sqei_HZXm5g4DSS1eJ-AtYxNNiTACmD_DGL4l01IutawAI6psuakYxL4amJ1ImuSAU3WlpppHaOBECVJJqbidlGF2mKhRj-QNXqZ5GzQmt7dnR9D50TaY84N7nz4sKI7qe0gqJUPIEPwcQ0RDKwPIwo2l4G4edGWr7OICpAu1DMFWN_U36uDf74Lh52TQWYC?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/VoXHcSxrExDO4luk5GfFTxG4aD811aqa3iu1sIy-1If1fbWCfiw7TRjeLiCEGYryQBSXKWeWK9xalb3GUHvHg5_4d6S-vVmAeszgQ18-pWNcBHot9Ymv_PvAhRodkD4FVTe7NQPHYyv9tSj8Q29n5NIIXC0wWIT-UQaO9pPVyW4?purpose=inline',
+    'https://images.openai.com/static-rsc-4/k5RKq-Y-Wdn1VMdtyHFqrPUVsX8i-Qb6P4HK4dDT85ssdhRr849C7DjZ4W00FS7-NIFn-w8NTYTKJwpoofyUtEHZfUqIl9ivNA30UpN3t1EwmYCLcwwTivZz9s5yt0A_ZMXoS9gz-8r1tveILglMfXc0WQj8-kH8l2Ck-J_ox4ebPzfiObuaBMFgVflmy7S9?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/YPFf_L6uHwhGA6UaP7GQUpuPHC1ySv0mv7h33VYxEKpqp_CJKHL1aTANLik5Wq3fTmxvTQ_lWTTFPsI0ZFW6Qf6Ez5VjTwdfkYkWZX-R-cle7WedWBtucNiDdQB9jNYkIEjpGfirTFjAPY9WV2hD5CS0DWZkwID5J3eP-lkAkZk?purpose=inline',
+    'https://images.openai.com/static-rsc-4/40fSScQjMiw68KQ8xOdKz7eSaZfE_SRV6_ptyjJBVtghHhkpI6qZSMtBAvLbZQvDSY3DVHtXaAF3uMRHwCOhhV2McBiB5ER9ZR7WegZ3yB4ug-OnnTyGSMn0-KbYEoizAKRNU8NdPGS09XUh80bkoHshw_brEV4IHoiYa5DRawQ4eP1ST7zezBLRVRpVLiFu?purpose=fullsize',
   ],
   'Lat Pulldown': [
-    'https://images.pexels.com/photos/3838388/pexels-photo-3838388.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/6456305/pexels-photo-6456305.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/6456144/pexels-photo-6456144.jpeg?auto=compress&cs=tinysrgb&w=800',
+    'https://images.openai.com/static-rsc-4/_JoTbKK7ISxyXt8vAYy9ZDMR02bpWvXyVE7MsT5uVgKmmtCWTc8_c-xg1Nzavg-wSz3x76reyUtbBS9Gt-GmnjpBO6P367OnKsXJGJwRW9grtbfJkyKLMOTzKCNlKzyhQsH-L9r6exkbj4ssnku1Vx5_JBlgzO3laBgMxTevZfU?purpose=inline',
+    'https://images.openai.com/static-rsc-4/Fh7b9YBWNDKJYYiHt5-zAo2Tv0svj59Cg54dOeLM26rHP02O2acWl8FtMBvT6A2TlH5FKg3Zbbgy5i1DOwDaDScJujVhPVnuvX_6RFjwCbRAWvwgO5CpuTFNm_Zl4RXvsiBW8p16CVFchStqkiCbrIPuYN994E5BFovdD-oGCjQF8i321yQl0HbPuV7ek9RV?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/B9Y1WKYwFAO6W9jtIEWZwBuoVwQL3Up7Be48X-JA4dLYX3rUm5OLmjd0Ut46x7OxJE6HegKB-5gRI5Dr_RegirXCBZiaArZXLNLnZIjiXu5f3luv4FcWpfPVkWc51mdGo76FJQ2fQ1jxb8r6zYnolbNC5YcJhNi8suOb0ydnrDQ?purpose=inline',
+    'https://images.openai.com/static-rsc-4/HX3z94AqqqKQbSM-5yVoBYtlARSKbOK2ilwIeS4Y5gvYNADPbQ2VZ7cXW-nkRq9yzifuMp3ZSgb2oM08ohzGIf27AJ3HiNQsG5OrcDjmde3mtmJHUToOCiQKs2zhT2GzrqtxuZYGB6c68aY60va4U7FnWpBRj7wji4dXlBgb_lPXP_k0TRuRH2QCfqqyGy1P?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/Y09Q1MX3V1SrgUHddBHUimTN4AZGAYJQ7Qh-hqy-jO7DdJR67EWutj1QSdMW0aLCUpeYnI3ZtenyGVPrjCbnhiv43rrshXGhIYkhSECX5Wi4LeND-8JCMre4At2xqigct52FfHoF6wH6SnjbgmZ7b4j3jtXPbOYTVeGUpccKaC4?purpose=inline',
+    'https://images.openai.com/static-rsc-4/OHEWMtrlDWU4JnDqmsycr5o0x1NZur_bjQqBYzrYWgm2HGfYDRxgiSRXQW_Q22zyzjp2OFUeP2shb350QsJJrzO6nJ4q4v0hBsiVOioVBueZfTZYFTZjJRhlo1rVjiQoyO8Y5aCS-jcUb00QwlMOtHSk9lIWUu2p7kAv1pRcUpBnvel9X3TmygJWquzNQW9R?purpose=fullsize',
   ],
   'Seated Cable Row': [
-    'https://images.pexels.com/photos/6456200/pexels-photo-6456200.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/6551173/pexels-photo-6551173.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/6551415/pexels-photo-6551415.jpeg?auto=compress&cs=tinysrgb&w=800',
+    'https://images.openai.com/static-rsc-4/wKwlU5vHhBnL1hW0UtpKjcW0wSzBO8ZbzzugvZJdw7c-OUiUEmAxM8l6BdZd87m6HhJ5QGNQa4jnQm1ucI5Go0buTZ6HuY9Q8r-okxHQFxC1jJ_3OlBc3ubjD2q_eizRYuUmS6wggmS4TyaH0o2Zj3LF-PBPgX9na_io7_P4THw?purpose=inline',
+    'https://images.openai.com/static-rsc-4/M-GVewHVY4Sc8naz_zRR1fphLPk6DTDX7as3etRNSUGTuvC2IgnzxiqswvlBC7YPjxt2TLW7eMdaXQrt8rRplioZXIS5IDLxqtg6GCffI69hD1LQQ3OO88_ooBR3H1hRcyzZKo9ARROkQt_D3Aj9BD-X9aUWp7_czYigf_phTrTl544J0MtHIhchFHjPQzof?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/ynLiiL1eghK-GI5-WGj1qw2F648sH_zSHbtEVI6WFV0RxdFDf5zXtkV-oTtbq-ZhX0HpMyiownHiflFLglB8S02ZN-Un5I1OoQOw552bsSEPyReMUaFUxrDpXS_g_rvIoTVkxml3hGM-7H83q0lMdQieju5VsN-2TLPqeLk8ZTU?purpose=inline',
+    'https://images.openai.com/static-rsc-4/q4cflri067ZeGQ6xtDpWQQ2XtAeRZy92NPb6-a6E3c0tsPi-DwP8LGP91Qnjrtg_Rgh_CNdvyRnttL2lT4thj57S-B-_pbETvGL8ypKq-Q9e8ldJpIJmoIVUGzodaOovDpGs1YbX5PGWvnPsjH27ZO6G29JLp0v0iScI6PKvxbnlndnF-f6nxRUklo8kVX3A?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/Vn25CnmMhUl5e14FGHl0zDuRWOj2IoX0mHuj9x2fW1_lQmCVD6IAK61HBcY7HMqLDWBOMzCXHC7Y8m2AEfhSrNYFb_vGvzPCI8nHk2_FrTWwn8R1IpX-yGLItGGAhSHmFeGRc6mB5RlTEGZP6-gBl1D0vSGxESQfrtPK9MgyypA?purpose=inline',
+    'https://images.openai.com/static-rsc-4/dPNOYlxNPC1svu1-D-1xh3EsFUbhmLsTtjxoHq17tH1OmaCotcWcGVVfCM34UUfMg0EXAxh78L_gQz2AkPVcK0cLLLzjNOYi3aTzO4jhhLFFkgK852X5GMkTRVvLEkgUf4oeP9BxRVWuRIB4pYjrr0IMxHrhtpgBDLa3eBcZeG9mkiNzFSOvVDSbG4Ztm9QP?purpose=fullsize',
   ],
   'Face Pull': [
-    'https://images.pexels.com/photos/6550865/pexels-photo-6550865.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/6456148/pexels-photo-6456148.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/6550832/pexels-photo-6550832.jpeg?auto=compress&cs=tinysrgb&w=800',
+    'https://images.openai.com/static-rsc-4/hkoyKeeOPRFrR4IatZ1GXio9SjXXv58tFHalCsW4VubDOxE1Cx5yHoH8Ewr4tNATyeUzMZ_grvLshvIuXk0GMyNOMNW5b7G3rhjrF7W_rhoZsUKDxENlIwJK3C57Mi8g1NmKjachkNKRepksNWSw1QFxGSa2wkmP11IiBRlBrI8?purpose=inline',
+    'https://images.openai.com/static-rsc-4/ZnNwaZecwvij8X01MwII2ivCKWmAem8dqwR8DecWu8P5pXV-koLHUs7Vlk3btFWE7tEK07VPACJKoVzaXQojel63wQ2hzLu6ulAiTraW1FVdjgaqa9T0uRJu4PNevux4yvi82M-rC6IY8nALjeO3TPTUGL24KptiAZYIIyhce9q2shJv1GKFDatHJZuCLBbZ?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/0LgqM0incbhcGze6nn30U8SN3hvnRdSkzJlveq9Ca2uS2rsa2_gEwJgj4TJiHkaWDVRtYcuwcVCiRs5UFiOlC20ULEmXtaoOnCIsgGb8F6ltj0bfChklqJDs06TYHn2uk57jKslEEYrT_TQC64azDQufmVnQqIBxiF01Vp_BWEQ?purpose=inline',
+    'https://images.openai.com/static-rsc-4/FwnE6-bkFa82AaKiuZ5oZwAkAZE4uIuxSYny1i-6V2HeF1TMb-Mof473C58nTnoNC8WWNuT5HIcgB6Uf3F1NqewGv5OuwzOfzDCdsnNsO-ufUofT-olYq781NJ_bUZSYSW5WbxkgQKuG6bncATUTegljz0vUl9xyZhABwgz2yra6seDEuZlBmHWwdXBW0_Na?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/3jRH_Opr1JTqCDZyYl9XIXJiwlFjpZpHNxVTBoBhN_tjh6OdsWf9SKGsdzRd7K8lBtk1tMZ3vPV9_Jhz_Jx3N16AfVS_zVf89NJ3lPYiIU74Dx5lz31fDsoG872wkjzutkVLK63imWDuovK6Lfh5awllfjb2md-McLxMkvASsN8?purpose=inline',
+    'https://images.openai.com/static-rsc-4/z5OcPlw_5pPHf-U4Ql2EYb55hAmAd4y838woxWWc27LzttGpbYntqg3FOK_3i3zhkT-O_E3MQ-4fy_UAkA5MyQdmOCxrncgo4IZ2JUXGUmhzSrrag6F-ElwMQp9F7xjIl4V1OTrc87lRN-e3wLWG-4jJmgcq4t5bCBj1OFm39U3qVfHBEK9NcbhkgHj8UbiO?purpose=fullsize',
   ],
   'Dumbbell Curl': [
-    'https://images.pexels.com/photos/4720236/pexels-photo-4720236.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/4761798/pexels-photo-4761798.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/6550837/pexels-photo-6550837.jpeg?auto=compress&cs=tinysrgb&w=800',
+    'https://images.openai.com/static-rsc-4/o2JbKvlRRJ6DkeQecqVmzXmpirhGZ59fE_OgD1MZYB6m_vDjbUOT8hXZr_IfpAh_uXMZHkQQKOT1Xmf5oilMXbvHjz-cIBQ_awkcFnBNwiC5jvVAC-qMtJwEfs5NvZ4aCDdZZr508PUvOJRxQDP7tBmFgwTI5PGaeuLMMsF3CR0?purpose=inline',
+    'https://images.openai.com/static-rsc-4/GRniYUWv5vuWvNJvGzIEKn0sviF_eqMxfpwZ4FVVBdwx6-XO2HZlMFU1T4dpFREgoYwuSsiV4jliDyZbpJg34TChqsD-mfLwpt3SQJ3uMiBpNeDFbiiVN83ogAN3WeIqPZzY370h84-VUpjeXL7YRMtqg6psOL5hC76XxuSMciYXeSnGyGziyLlyAUCCZSto?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/USsMa2ruNdM22Ia3dbCSIYDFjTT6RqYgbJr3BRbfsCZd1-vrtk9LiiHNpqOFAmg9iSvNR_sn8FaXD8DaZA_1vMWBMa0jLtN7I4E55XfdroYD1BFGxx4VZA7GaUyaVmYnScagDCRECNr9SMb5o16wGbwVM8e9qVFelGz-UD3YdtY?purpose=inline',
+    'https://images.openai.com/static-rsc-4/imvUYB9BssKZjhNUc9LYEI6TTJnj2BStNvkCht97ceqUqTUYAS9WGng5vG1fVWggt8tPz59JDO86xc6c8U_pMT5uf_qfzbC081_yFZvGTW71ZKSAr_VtdUjTxPizQJLT3dIZZzRdURppf8Wjw2Rho3J0z3nXRwaB2_BQawU48iFIzIY8S-w7av3NDzQLa_j8?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/E_1oLUKE2FHv7EF0UZe-nctmfddYfEfGeIUZMo4rL_m8HC6vnPTwcdgs6oK_MW-p_kQrwrApEyck4Lf_P7gwc7EAiouJA4jnfJfOTqGetr5V-Id71jZ7JxohFtSgf4Q6hPtDWCnwYYl8S6sx-Coul8mOweWK6XHKN9nP4-NlSRM?purpose=inline',
+    'https://images.openai.com/static-rsc-4/gwc7m12MQ8b6HWvUWpFztIwaK_ByypMjjYUV_yPwi0GprAVXPjJIaEr9ijNF6fdiFGmpHSaqWG2isIDCHqpFVomQCcXSVn4XuKIiDgWv6xr5xoCQDXpZP0h3lIpmFo7Fy7yEeS0wG56jMomi9prSEE40nY6UCdY0KDncj5feWxxdHeHOUt8GY4RkZDevcU7Q?purpose=fullsize',
   ],
   'Hammer Curl': [
-    'https://images.pexels.com/photos/4761798/pexels-photo-4761798.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/4720236/pexels-photo-4720236.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/6550837/pexels-photo-6550837.jpeg?auto=compress&cs=tinysrgb&w=800',
+    'https://images.openai.com/static-rsc-4/ARnz6xvuMgRCgHPNE7YmSrhAVDDdw_2xe_CNqpjhPRo1fHRqzxIBCNUpW_bWzL0PJjb0IvW59j2Tf0u5fiB4_52oAvrURHsMwh0IDqmr62ARAiDIsd69NRBTdQECh3nW69Z0qwY9JKNMDj3Spv2xAYdjPam1kWDaN0yvo6hKW20?purpose=inline',
+    'https://images.openai.com/static-rsc-4/jnk3rX7eOXZekvWPwMTpYVd6mgVRFEgEFuAimSBRlp4ha0QlXP0XKPHLVeAWH_6X_jTh7-4aF2FhG81ETzeINHsgs3fROgDMR4UgomfGd82cpKZFHbTlBiv_6aB45p17WCChm_oJxV7_i8Ohv1pqpFGw9kIqfGk8PrtlHYVSVup7QWR3Kpq8hKULbhfxgTr2?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/geAlo-03KvYAVN5nyPTlCRjNxDv0WVuIMk7J4SjxyznvDoz1eabbCo3bEHuQ1qTivtvnoaehtao1gXVZMB5OYMxw-ys-o1yUBa3LNuO-GQKyO9-P9D6AA6wwJjezZyj3oTEzmFVFe40WR8EoA8ynkF6zyGzDohs5V-0FflWp-q8?purpose=inline',
+    'https://images.openai.com/static-rsc-4/X40OEiky0fP0nnIFpUePRPKK54xryA6Xq76xq1Bva7owTz1b66dJHPel9V-OMIPPK54dRJ8_QQEoO4UN-exvDn73uNZKfWxxGTs354PNoc4LZNHvvc5kxLRQSgEu1JaERSvIGwKLxv8xy9AOnMlSfjHDOLx1FqIuCDPuloxRYpckJhFGXt-ynNvPOz0msVVS?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/icmDH4PNeNTYf5lOn5Q1xJXVyMBPF2XZm2RqtkmEuEBRMO-nKjmprDa71SARmFxmhJ7kom0TcMFzdyWJA0S1jQXfa1_f6hfyD2VEtieXTx5IBu1fybnkYRYmvfE3EMqObpEiW9dmmC2KUMmlagRQ9cYhr4ZO6j1Ye1HnRCCSIIM?purpose=inline',
+    'https://images.openai.com/static-rsc-4/Ycg26WXTOKo0E3eUVaSfQfyhmNUswHZ-uYdjAndvo0GSpeRi2Le5l-LpIWrXsapkRA9Dxx44xrQ41eTdsLOTkTzUh2_hxHqiV9ON3-ebXJFPaXj_-OANDsCFdmXFUdNzk5Xi-kIVjTpLC4f0RaLe8QD5RdAqKfvq4ARajINBjdqQXAYa9PYBIEKxD5KX2koz?purpose=fullsize',
   ],
   'Rowing Machine': [
-    'https://images.pexels.com/photos/1552249/pexels-photo-1552249.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/4498603/pexels-photo-4498603.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/949130/pexels-photo-949130.jpeg?auto=compress&cs=tinysrgb&w=800',
+    'https://images.openai.com/static-rsc-4/FTHRB8iDZPk7t1TdwYwbQq1ZxuDvzGXg0KPSko83MT3DH7tHEPvzZk1X2jA1U1vMBKDJkx4Vz20z6Ie--tqMo5y-E8IsMUEvx8xvLWEwp8Xz8ydwEvU9chPB4IK7XBcXqHxvPBuJeF9TtbsR0cYMLsA6KS4WXzgxk2S8eoIFg4A?purpose=inline',
+    'https://images.openai.com/static-rsc-4/gPIRzgLCSPCqtKH2H7ptsc-PTgKC4iiL4dyOdMRZDlcixQOogF2Ax1ew8fO-WdMTz8XEeOiOmLYdOyRGcWNw3wlCya02z3mdLLfosq5axrOR0O5y5UVz5nK3dwEhGUIzSV9PvHULEcxl9iDrbRUzUAs4dTivR7t3w8G1P7T-J3MT-xDSz8RCMX9TMt-l9Nyk?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/0eeZQ9T3aSNZzoaROwcQicNhOpNsw2u_Q93UbfKATvm8EF45wPLvyxp-c3veLZUkEdBwsbMnrmqDSSTtXJ-NQpAfKJbo6fQ7w8mE-SkRJMOIYUcHDdU7FxauDVaXrpTrEX24tjqnpCUiPJILvptG2lE1cSYnEU_gU5iDM_FGDL8?purpose=inline',
+    'https://images.openai.com/static-rsc-4/4AM-Ha1f1F5bJU6HYFJBP8AJnTOuQXj4z0ualci85fraDEnhpc1kPuhZq5xXg0wF3zKin-FC2T9_3qSz7S5cgWe3HOMr3KWpkvfnYTFQdxWzGXwvCZd-h495yfMqA0N9OGmCdAdWfww3cBq4HloXxMp21G8Lde_0PRSIckOCDjbML1xnx9Vv-r4nF7PTFBGB?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/na1rYunfYeBFXJs0HlSURmRoZgG5bgwR2vX6GTqZQTzgODKsTBKTCRB_9Ih2TJRF35aVkkO8GWA5HN6kT4xpk-G9t9X5iz4oAMkPOyU3bGPS0u9hr-dkB87tRxLF7vgWklyYvNIsvEKEB27TTBVKNCEHyOQKMlCyMPfLAHlH2Us?purpose=inline',
+    'https://images.openai.com/static-rsc-4/IlZy41HPYw_RaW-pA0yjJDfNQIZYnAxlMuw3p4CJrdxFgOLMiPmxOys0_6c_t6NQ8p4okGxZIJGFmeBrECJV9j4kcELbBu5DJ1V8uV3Cb91lH7lnlFFz9L9ECk6H7qGsW6MVQiVbsqwZXtvclIsKJ2g8LYSA6k0NPIKB4BSS3-t7soBgl7FedAprkF9cKOOU?purpose=fullsize',
   ],
   'Rowing Machine / Incline Walk': [
-    'https://images.pexels.com/photos/1552249/pexels-photo-1552249.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/6456150/pexels-photo-6456150.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/6455778/pexels-photo-6455778.jpeg?auto=compress&cs=tinysrgb&w=800',
+    'https://images.openai.com/static-rsc-4/0eeZQ9T3aSNZzoaROwcQicNhOpNsw2u_Q93UbfKATvm8EF45wPLvyxp-c3veLZUkEdBwsbMnrmqDSSTtXJ-NQpAfKJbo6fQ7w8mE-SkRJMOIYUcHDdU7FxauDVaXrpTrEX24tjqnpCUiPJILvptG2lE1cSYnEU_gU5iDM_FGDL8?purpose=inline',
+    'https://images.openai.com/static-rsc-4/4AM-Ha1f1F5bJU6HYFJBP8AJnTOuQXj4z0ualci85fraDEnhpc1kPuhZq5xXg0wF3zKin-FC2T9_3qSz7S5cgWe3HOMr3KWpkvfnYTFQdxWzGXwvCZd-h495yfMqA0N9OGmCdAdWfww3cBq4HloXxMp21G8Lde_0PRSIckOCDjbML1xnx9Vv-r4nF7PTFBGB?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/VxIjhHsPYlUjPOVb59JIrYjN-cQmm7-1RmIPtGzefkcgh6I3An7ECfPvxXCSalOoDGi3iVAj_ZfyXrCEv24CacF6idTouUEzOgicUIvwrddrGXahyg1e1selO6qlO2FU5FPQwKDZglljL-YIJvu9BFL94jNhu6sxRFDl0-pipKs?purpose=inline',
+    'https://images.openai.com/static-rsc-4/AUZQa_RjdLl4LtX_wM_4320JfaCIWo4odbLn2Fgtja_IEsYrk31VWxwpUuRL0snMwqLqSmHNZaf6A092j1LG_owN16xgmRZWsvfqXBWmd8k1YEHhfMl3u9lueJT9AwjQ87Db42wOe0xvhmD0mI1cH9URo4IXb5_YLTo07umYw5G5l6uIC_ZCRfS2CIOQCXpi?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/htEMApm7n7K_nJlz7C2z3h1P7pSs1ubQZFKbt6vPsTgS1iaBkKUoWARp0ebUeDjhznEJCOBwT851E6ENufHR3OQOIMrypgOzoLw0fVuh4CqtaNgjMf97FT2Iq6BFCV6fWh2F-5FfeMFbYxrkj0LA5R9pZzj4e2PPK_NVfT5X-q4?purpose=inline',
+    'https://images.openai.com/static-rsc-4/f4YEv2LmKabQUGbepJXvdtFiQf6baAb9nDyLBk3X3dZNfYt26M2ogHVpjAVV3V3H7iKC9t466EPHJtB1F7rsrr-N4kD4bQbI-T7EpefFSqpJNtr5f1_A5DlhBOTeG7ENVk8fSX6vuWX-kx_h1Vhdfq5pWmH8et5IJECSK_JJXOq90NhEibHirDF01jyxhbG7?purpose=fullsize',
   ],
   'Dead Bug': [
-    'https://images.pexels.com/photos/4056535/pexels-photo-4056535.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/4057112/pexels-photo-4057112.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/4498606/pexels-photo-4498606.jpeg?auto=compress&cs=tinysrgb&w=800',
+    'https://images.openai.com/static-rsc-4/cScOmx_x6PAti9mhIaLEgCgIcPsE7DrqAHjbosqkKiWx3C6lGFCLSsAd0UmbEFggscTLgdxJvvqPizfcxslYv6jiH1LnjbtbXGoBM2VrYW2bMy5bpS77KUlqAIQ3jdVBElizXJnB9mYLjJIXpCARBWU1RyLW0ZBh0Q8R4RDIs7g?purpose=inline',
+    'https://images.openai.com/static-rsc-4/KHzk4FtzSM7yEB_IN95sZi_l5zAScjct7t4nwN-1n_iwvL0wKcXJw1i1kk8xBfsX87viYKQcVeZtCgPS4wCArW9g91ZgJxM6We7AZn2djAX3LXRh2S5VDACtaxBV4N8igEkErA63EZE2BUL77PUKkFo-np80jTCwtzG8oO76ygYwL7vNQd2TdUtTDBex7Jto?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/zrrwg1stTy3PJ08imosY6ytviHTglyiiKIfuhbM87WvHvfZApGsXkujwXqibNAJw7as4ACoNtGi-jUqT3rZFPqEFgt9NTTyHxS-1d7LSWTgM4aT8-MfO1qcPtxIg_e61rc13xzHlK4PKOlaIDiDXtINrlZS6CXzZZn3qMo5EiP8?purpose=inline',
+    'https://images.openai.com/static-rsc-4/BtWorGPiId0UQ5wi8aNNE9U-0IgiI6U5jhghH2i6OQzUyTV5p-g71gWMpo1jH8xdDUt96qCf7LCYb1ao3-CRpHLVaWwAv7FA_5qmiWRabpXA1oB58l1iAE0DWFSV4cZWsP9yXxe8HEyppoDUTqXxay5ixOJVcN9vaxn8f1xIF2Zvrceq8tQEoxotCtwgkRBY?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/xadTD9fQsX6FW0Rv08PS5FWhtbS9_HbDXqsa3M2boBCdfTSNS_kd3WIQRvbS9PtoKPf57iUnxt8Zat-MhyFri6p1DeucGE5jlrs4yG3AEAyugfFjw4toZ8lmCe72Rt6R0UlpGxu607BFpICbsPxviPhhe-GbIaOZGJBmaLxiBec?purpose=inline',
+    'https://images.openai.com/static-rsc-4/PIHDMuhlDcZn8zaYnZHOC4VHCNBdT9uw4QZxmTiK7CK2rKsf6xwHOmjSK1I7nTLfqsHkg9EcsJUs7jSNAYZ_rbBsdvAcrglanktAwe7HFagaGSClTJf-B0GTndFuN3tB367zfOp7Pt-70k3ewatojGvvd17YjHiU-mPAvYuNv9a1KxOEgYfOZXsNta8VBN2Z?purpose=fullsize',
   ],
   'Plank': [
-    'https://images.pexels.com/photos/4056723/pexels-photo-4056723.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/2294361/pexels-photo-2294361.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/3822168/pexels-photo-3822168.jpeg?auto=compress&cs=tinysrgb&w=800',
+    'https://images.openai.com/static-rsc-4/kjLwb8MDij7DHONLTW4QMwdH2t3bVReAXvCeSPUWn2x0lbje7pC6_zkawPjYt3pGFWh9pYXNvdKQYsL9KpcDc84-7vcHJs0V7ZSHedCQZWcrjpPu73JrxiLjS5TPQ_DDH2cODKIghMQseHQ4sqrYZUgtXmjUCOAotJjSWgsw7Ws?purpose=inline',
+    'https://images.openai.com/static-rsc-4/X0CPojMB5b0Tc3t3A1Cb6KDxg8p4PN9-QMYRww9bx-I8ZSlo1RfZkoyG-0617lKqWMDO2ZJtpZFH2h8_WgaHwgMZlR-e9dmVEOPbhq3vF20KLFrHFTLwrSs3UeHrL1-dbvVpOn4a8-z982rUT7brTZWiiHhO12_kH00Vw8EYdz7giGHxSQe3itppL14eYASU?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/v7na401X5xwgpqv1rA-c_Ba0hT_OTzsn1XS-bbsCvHN_plfCcO1-ty0wGRWMo-0URGY6PI3QeAfGREy5b4GHK_IRf8wiT7FW_Q4U9XgtPvU9qAV0wXMoyLUvPZrxa44K2dS5f3kqDktHKR-dpQCvf1cd460kQTkSplKAC6jkcgk?purpose=inline',
+    'https://images.openai.com/static-rsc-4/XeHoXucSbmrKA-Ay4pGbgObuM_p5SZMrsEjERj8XPzMO1Z972-jPDkLjhKsFWxuSH3-04FSwj6IbVthov-CoN1bpNIIU4NYKOnVQ76RTdIxIM3v6Qg9vP4wDw0v3vXBtus6Ct5dIHk2C2uL888yiIN4b7zA0HRoQR9EMYTCPZ2xrn87G5MBtKqRz1q6ca_n1?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/IM_7mRNBDiqzVMsJalleHZwKmYWvbkj6NkEEQhhzQj3l7a2y1JObKiTJrzKXk65U7eEL2MleO5dZ-xBHP4xX9nr9jNXFHV1p2jBrfvxTE_nSy2hGRwKpp0bAKHgdGp-w9nCNHiEseg-X66bMvdfhWKX2joMX7Eqt29x1vvQhTsY?purpose=inline',
+    'https://images.openai.com/static-rsc-4/mrgOxEzaaPif8SqZGGBs3rzX1-XVBFWMScIK0kEtlM0ggMNBXJgqll1wDbQjbRoRomf5JDcBSbuqzJ0FrMcNKbSv3d2yE4H8Qg61SoF5Tlh26z-ZcF7KBa1A5pNFOIchx4lLvopAFyL-BVn7916uSBcL_uYvcd3OPjshtgOU6rGnCJomj4C8E_8HTM0SLJyo?purpose=fullsize',
   ],
   'Hanging Knee Raise': [
-    'https://images.pexels.com/photos/6550857/pexels-photo-6550857.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/7991594/pexels-photo-7991594.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/6550860/pexels-photo-6550860.jpeg?auto=compress&cs=tinysrgb&w=800',
+    'https://images.openai.com/static-rsc-4/OyUKxIXdUd7ZVLYmFR_3jYdXrgYFoKbhev8Y_0cvnv6--p9qOqswECDaByttxtplduJCRCxzxE3znBtCqFlkRZ8r8hJcCzK0rFYqo0yyKxFdJHpGW6oxgbvlyO_DoTZip_rJx-YB3bjqekYFOV9mgHl4Yr-AVFY8XMIDXZ09bMY?purpose=inline',
+    'https://images.openai.com/static-rsc-4/jkZrvRqW5ZVUJ7oH55ZairpORDtoaVt-jlgodJXPSxhIw6dRfT3Z9_Eb3TE_tOwB6SHnsNG8SkTkWJTefCb7WpBUWcIqesdkPx0h6IqpqtciYeqBsH1v5BppQnqfG0SglqoNe28m3Jt_mgfWzgMLAI4bs0ssDbl-p0vDzY1yxvGOkuxEwVm5Vx2PdoC7kjvh?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/hfvyOa4iuXwrgAR588NdmssI889hKQJNzKA0yXs0QIp6WBqyly-4DbPbqdMwfaCA-E-0O7pg65prA557W0YhxdxNTaTTTDswO1St7OHJaeqdy6QtIziGKjlWQR7MXdyRSHcAUxf1ELiL8UvuU4QDG0SVIgyY-eGqLczre0D2lD0?purpose=inline',
+    'https://images.openai.com/static-rsc-4/h5ZF9_EzdsceTln5ujRuxJkO80aTEJvCS99Wlct7hCeF8qhjKheHT_cKXHZ-Ao4D5s85uWb_MEJngJUBALy6sGwm3KsTUQ7Y6vWfUJlFGwV9T6MtySjyegAyE25xCmhy1070a574hqkgLXyQYsfANzXy3Nrq_Rp4Lj-ZRKKo9pZ6gymPI14V8zfvJUHm5PJM?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/peZMoE2OayCTThpq5eHbnYoaU8Zmceu8fvrvmPEGW_yMm2-dj7a49GcCnrrmFB3LdCAzbLRu051RJwruX8gBAuapphqxZNe3QnUz8QjrZ6q1H-pREkzDiQcWVZMT7kHgpTSaGfyMBOKWlN58-lbA1iOVvaxpXvJMTnDqBDFtEIw?purpose=inline',
+    'https://images.openai.com/static-rsc-4/2NzcdIxpR6xk20IpFTjAIp7O9a2t0fNv67SBCQymC9vT_QcHlz7CKwbs-Yh5geKvfXuurzgBv61YX6S9yfd_TzkY5n4NaVXokgOacQcfYntW2nrA1LauDoPsg6is7YWikeJEVELb1EGZJCc_xM0V_j15LgmVDC2HxvlG4SzBhNKnhJ-fBvkFBqdlUIOyHvbH?purpose=fullsize',
   ],
   'Cable Crunch': [
-    'https://images.pexels.com/photos/6455773/pexels-photo-6455773.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/3838389/pexels-photo-3838389.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/6550863/pexels-photo-6550863.jpeg?auto=compress&cs=tinysrgb&w=800',
+    'https://images.openai.com/static-rsc-4/gUzq277aZLGM48A_K1CogktL9ZK9xGk1rZ6Qnnmysjl7c6j8cpfMJzknJgG1Gi4NyUiki1jqytX8ZoEsTw3NSax7N_EUvtbCqxr8eOQAeIYY-MwKVfaCu2ax8PlaOhi9o8ZK4PCS9tqIye__c_tc_prr0q1gEklHYEdj4onuIHY?purpose=inline',
+    'https://images.openai.com/static-rsc-4/NPTGVo6nV0PLyEDeQRkDhvN-40KvToqic9smmIoKcRAgMLD-1QP2FejhRG668BRdlulcVMgWKlMLzSyFjv07E0koLzBv6azpXsu8ZYq3fHYw5_acKmEpDn4nLFodoNhUs4iKAffJURWR5vic1TA6iLebd4oeoMy0iMW23ZoVnk3KwWtohI6kS1_EMCRABbt9?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/TgLAa6IyI4YNhmyyasNrmyLchyxHlCP3R1Wj116NPnaWzvrkmyNwszTgXAJS8x4FhcCQdrgDGX4_9kVv-S5qNki_uVMAne4Mi6F_wm-EUUypHYW73TqsO0q7OoPp5fFz69xPGFtdqgrUyN6kTKpZpzQkSJOW4zQuR-jlF-SPrPU?purpose=inline',
+    'https://images.openai.com/static-rsc-4/JdLGFOvqIEC-fTUq7T11jbCSWlcK01_4khTPzUzaymn37UZiu_KA_g70Tj_x2-5QcB65bYq85F-ROtH1ncjRvagF5Wysc-4CH14Xc7anGKe_keQomOzZPgyj_XntvfqgkgJ8aog-DZ1uAgvrQ-ebQZtdy6spMHBGK3JNJI4sf4o-TO4qL9RamdrsSOKCsGAE?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/i_kNYzt7rYxm5k8-kd-aeGGFYon1u9bv-KMWRpYvyrYu1OWJ18EXwCSHmBxCdQo3ASbhB3SdQiJOrnIDSua4Q4GdwzxdSsaWnk51y_8G-WNHkaYtHBbC6N7e1HdnWXd28UAXmnzx7lWA3fgpOy1092_TyyHTtnoiTwYAwpzTjBI?purpose=inline',
+    'https://images.openai.com/static-rsc-4/zN9WxBgC6FGzo-BX_tDGB6z97NHfGkEeSUt3X1-Yzj5nrTTXX6U4LU2AubOAH4hJYV6hmOtTK1qfVrHDbP1catwPe6YI2PHPrhgUqGExzM1lAFcRa9UhZvEypogrMcFPeFyVF4I0TJ8Jo3DSp5tNKtfNoRVJjOGHiXep_rlqsfSh2n7l1XdOJE9ctKN-xyPn?purpose=fullsize',
   ],
   'Ab Rollout': [
-    'https://images.pexels.com/photos/6551154/pexels-photo-6551154.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/4056723/pexels-photo-4056723.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/3822168/pexels-photo-3822168.jpeg?auto=compress&cs=tinysrgb&w=800',
+    'https://images.openai.com/static-rsc-4/YhbY8FVUxWApCd488rCvlduPItGdD7ReAINJUpPo7U1KrZ4R6nf2L5aZHbj-EHkt3KOQnBqh_3zDgwN-Cfp803NBtJqGyylqzQkAVqixeBVX6NLDXnUYVbnV0wSkfGXd9KZO0e9ggRCpWvJcn2lojP0VMf-GLMwgUASnCYjBJ5uVPQ8-A8_aWjoE1Z8ZXsWo?purpose=inline',
+    'https://images.openai.com/static-rsc-4/0zZMA5wTyvtPJp6GkDG0odV1_9i7UH_vX3BkrsgisluThKqJD7239JSehAHMhSfAbRHlc1mVoc-vukVxmpYmjsUpgLIx9v1in5hObLqRZIZJ8sZMyt0-0LaeN2HN6K5MFPlfK6HWg7FUbsoanb0riZxM8xuY0llGbh_WWLAxaV8pVmOmb5xLqy2t4jidVKZ4?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/v51UbBKidSPkO8o6xU9l67wQkT5ZyrW58zmNvyFZxSTNmFoQcuy0iw7I2Y9OgfeJlGRWjIkkXtSozWeB8Uo0G_fanaw6dyWKxnIxmJ2nFt5LYIQeYgI0JfFZQlDZJeRZGHhRDG9FKMwqxKWyJJLpciI2Lfm9tavBUpHOiPasBN0?purpose=inline',
+    'https://images.openai.com/static-rsc-4/Y9VyW_pqFw2OpdY4kQtbul9t9lZQUhF1XcNRUfuUEXmJYoBB_91GFh-yulc2PtguU40drEIpIuJoAaZupLAFZQ2fU3cK_x5_7zBbo6ciS8K12DaRoYiEsUmgxlS0XdphknBX98krdRnTqQDKgFMulmrv_GDvcqFsG7_rvQxprBW_ikUnM6-no71O2mnQFnX4?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/k7PZKlurIr-w2dqdtMf4FRWU7Poc65X9dhqSzv7m4a8dShujQOPbGITdpxHB2rV1ts1Qt-lxBjoONn-2YzT5UbVOhhbDDBxPJzYgB2cmHOTGgeQcXtkGZQEa3sWKEh5B6d0SjLbYIB1HlqLmKL1xQK_YgAWgxniP5W1Ngn34v2s?purpose=inline',
+    'https://images.openai.com/static-rsc-4/UfHnumVWvGcnOj9iZNUTjZqlDQt9H8Gf5FnjOBgQVPx8COlTjm-OiAmXyM-WOGgFgx6T5cOrehs_2LpSczyGGV0dLzEdm2p9qv4NZmQ6zFxLeLOLLrBUA8Er3hdmxG6nyG7iWLQQArakITnn9WHs9eDYbVgoYc9RXiemfjzb6JfNsCAyAIfXf-aMvo-5i6f1?purpose=fullsize',
   ],
   'Bicycle Crunch': [
-    'https://images.pexels.com/photos/4057112/pexels-photo-4057112.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/4056535/pexels-photo-4056535.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/4498606/pexels-photo-4498606.jpeg?auto=compress&cs=tinysrgb&w=800',
+    'https://images.openai.com/static-rsc-4/dUya83V5o_T1rhf01rPpsIzaiLeObavEDjTlhYCX-uR7vluDfHVxuqs4FOQ006egFHJpEVFlLZU6Veo4F91SOvgWldsqmrI796iM2DmhknQXEdIgNTrSOH1duaVNjS6G_GM40pfcc5aB70MDrxus-RjtSUW4MKq3vf2x3UtQUZ0?purpose=inline',
+    'https://images.openai.com/static-rsc-4/h4S5gVASVkD_DTxJ0wK5n4JP4FV93Lf8G0fzFAOZQC_sFCR1nOXKep3MsvSUUHUYvXODU4E3aa_1_HTWPWLu1c6vpArzZvhsacbnKcqtCYWkIlRZlIE7j2WCFvMpfJRvrAGK5EOqbyu51eHLBfDSsl8j-ZBSwLXHvCIJ4MID5xHi_-wGiYug-TmJvc_eNJZC?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/a7OZy2F7hsY2N4uUXSIcIo5U-donGigqd9fG4Wh1th7A4W2tk3TZFH1zAPBTxGco7wXCBG7UaSDTvAzqJVvdH6D47Rhzxj2w0iv8IRZbBAEAmlSKU9F5ABvx9hGJWAsehVssP6GxR_aApY8zM1xdo--gyl1UqQZyU3hRg40Vb5k?purpose=inline',
+    'https://images.openai.com/static-rsc-4/ex5MRYCalLI-PNv5HYyPzhz6Hr4x82bZze3Aw0kdVBxO2qVKp_c2FPPfaHo3Du9-v_cruEgY_FzOIYu6oSBQ4yQAT8DE17qt6TGahSVRktYCg6gmuP9oEkBC2KtHQHa3AACbmEEWAMosqyHddYhfpmi_TXehxuz8aO6fWgfJwFfVl3SNa11HOMd-H221v_Fb?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/LeN6We7WtQk62SyZtufUrHoCNZJjT1gMCM8Km8xOFAaBPvP9SBeHD4ZnkgpU95zTIN-ZjhTXsRHZfc3j8J9inNOwuJdEwnYCwVTNt4rEkgMLm1zoYz4cFfdhEhRMJ6AwM285MMTbYnAmw9edqee11Qn97fl1IIaSTuK9VOyM8ZM?purpose=inline',
+    'https://images.openai.com/static-rsc-4/Bdic6kGzlVjsQaDTLEY_CtUivweqeCFcVc3MoqKRKRuVADXDbISBryJUKwfAhwwSlkAPuF5DoVGglthRwdJ0xnrsfwQFcI4L0kmfKaRqAxqJJuaEUPpSZPlO_fgsh97XtXFsygbqhPP5Nys9vRRzja21Lb2ubSNz5DNR7wGKapyyQIjrPaLCAhPeKWbW-_Rt?purpose=fullsize',
   ],
   'Glute Bridge': [
-    'https://images.pexels.com/photos/4057112/pexels-photo-4057112.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/4056535/pexels-photo-4056535.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/4498606/pexels-photo-4498606.jpeg?auto=compress&cs=tinysrgb&w=800',
+    'https://images.openai.com/static-rsc-4/QMNfkt9FijfoD8NPtdwjP3iPbkvGDx9GDWV70jh0w9C5boT9WE11hGkow7THWvMVSCRJ3IKn-lXB4KvZKxNe_kHjBTsfLmseB1EQ7BObOO4nwIUkC0EBW_NrsnfPjJlFPU1ssLl89fGljn7DTi37wLSrpRdUEFAYYDnx-6LkEQQ?purpose=inline',
+    'https://images.openai.com/static-rsc-4/jMI1IoO0rBVEt5QK9I13y6OtXrmQacbQgPjB6XqBIZeErAfhQ2l8MLq-H85VdkX5Sb65HtSYmpOqAzjceNeJ--fEe0e6hZhRtJdmhoi7cAHPNwJMtsCPJ0n_BaO4UQU-duzYmIB_RKynjdXgnh8yLnNxH-SkzbJ7uAkCtVMJRrcoEPt7cDw8_cIq3yhNsLQn?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/lki925UxDYYb5tcUraBzib4uS2UVY4aIivtUBGNWCuMgXEvjHGjETosPtsczFulbFCQULT9YttJYgYdi_P2SM8y16V0lSyT6fXzhAWmI4IeU0muZtkoBUMHpLAPTVL9w4k_6ePKjViF7ebSXhMVjYYKKJt5_GqiqSZ3aUR3Wez4?purpose=inline',
+    'https://images.openai.com/static-rsc-4/fEHw-Onc2zpGc2W_CDC4jwD66eDYCXaPmvkfQ8erRtsyFSPkVUqoKIhXmswZA44TEjoUbQDwRH2xvUp6r9_MMm5FE7zzvnIeahXKxaKpulBb2VsYI60o1hzPM065FR1jKixnOyIRWwxDUgjNFqF0oubehm4Usvo98vN346kinZ_2eNdFQr69xWho07RW4_E8?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/5lrjvIsYag5ubJ5R74KthvHnhnc8mUwMJCM611buI4roIo2k5HVBehzs0OVGWw5bcJgCx1CvFAoVUhz1QO_iTTaneExz7IKtCFHRfWu_wDjjUp6_tJOmVXlxHC1da5MFghdwPkCjYpvvv-LyBHHmC8RR67hbC-VCKumIz100t5U?purpose=inline',
+    'https://images.openai.com/static-rsc-4/qVCTuH0B2NyBqWnCRycbFAAzlQ8jxOyQ0NDWYxOOPOyQDwscHV8TIU5xi9U7iYN1Bx-IBRHkskAkkyNplTcjEmtXZMtMEepARHkAodGVpn0aFxElXfCvKf2-H_p3l2IdNb3OWCnGrmP2IbPKHy9raD4riLU0ANptmyMuIKBpIwPq3G6SeCo3vKZG5JUs_sED?purpose=fullsize',
   ],
   'Banded Lateral Walk': [
-    'https://images.pexels.com/photos/4498606/pexels-photo-4498606.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/4056535/pexels-photo-4056535.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/4057112/pexels-photo-4057112.jpeg?auto=compress&cs=tinysrgb&w=800',
+    'https://images.openai.com/static-rsc-4/I1icK7oz_fHDi0rGW5dkyi4zqSjrAthZgr49CtouF2jLUf532WxBVVX7Vz0-4Pzp69SD_8sI85oKg4FDcGybYbp14ZfvPhVk8edNUm_yQIzFI0teUJklEjhHND553NInCV53JrL-saZOMlgpWo-JLN7D35APHZ2PcmDIQDJNxqU?purpose=inline',
+    'https://images.openai.com/static-rsc-4/_5t7hMpcsTK8w2ceISUAlbIud630oVimL0ks7jhKXMzhpjTKGwlu6bnw7C7PBhv46Pu4zi04shw7RL8ea-dEOVrHVl9Y8wX-YZKIZTYbBFYYOeSgNDlyJvtLyppK7M0jEv9Edl_myB18qhLVemzoNz8aOsBJeAJl3EnNEFjcMbUEE8xh4lT31M4v6q42GLqB?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/AjX3-Pyo75oChhai-u2LpZF0yjLhcWjtQm9gHWpNpK3aaBNmxpU263NJDeCFripU09S_XW5NQt6nIUfTkBP2I7Lhm_MlemqyZ-gFDoEEASSJijre2K-38mXsZzVRgFUkGJM29Gg-xcrcFZULE6riwcBlqqDxRelazJSspojKls0?purpose=inline',
+    'https://images.openai.com/static-rsc-4/HhHT6ESoU2E2QUE_qTKaoxz7Tx2POcSyhoZi7z76LSlb54bzxX-aM5588LsWtV6WxEqssAMCjwXKUiqVReU1TZw5ks_JXWfyT1Cusq5Qs5gHhNECNTLqL9xJAW8xVKWF_aph5iO0IaQ606GKfLI5itPMsP2wdxBI4QEAXOjHKNbew-cNZHMnfY5KEznJUzC-?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/u33gjt5eHEu9-lm0Pe5CXUjTy9G66mjb6krVBrKgP_axUE2sUjfX255DBMtV2yy2Rg7UEKFWM3krTgjpMdeAqedElLmY6YAA8iqtu7aJp1_WlocfGojMTThTdPrXugLKjV5nbdIitj2F04zhr3aOQMVkxCpyMIy2EPxPbFXOnVQ?purpose=inline',
+    'https://images.openai.com/static-rsc-4/mRn3-P0r0hmKH4b6vzREuNaD1qAjKGp9UtWclWGdnppzz89MjJjkHgnHIK69ViUn9pqHdfFEWUc_ERcQ1Wr9xd5OCxh-1lRYcYNTrrfFitObT8NJcb90r0-5Aw-W9wXofpWAtEJasVxV8hytmTrAytFzh3T9VrGyeQAp4fMtwSj_uTBLhp8J_LDwyh12e5NU?purpose=fullsize',
   ],
   'Single-Leg RDL': [
-    'https://images.pexels.com/photos/7991679/pexels-photo-7991679.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/6551170/pexels-photo-6551170.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/1517963879433-6ad2b056d712.jpeg?auto=compress&cs=tinysrgb&w=800',
+    'https://images.openai.com/static-rsc-4/fp0a-VPrFqUEeoc6OWXJVM-sBf-6_xZRDfLpADXpcaP2MBeaIcnCRgdWKkpcGOBOlc-7-Fz_pXpqCo8Zqmy5xqkCsFaF4dN62-_EqnGQiTeOPA5ZNGZEkoVZiJAYhuXQAe8EDDQidgGsMsvnMMQKvfz1NYy9Xl-kcinH8XH8etw?purpose=inline',
+    'https://images.openai.com/static-rsc-4/YJExA9GntZZgQ3Bu8JuvdgBmkB9hcSg7b1i5p4suk5KVd4kRnF_lfJNA5AbX5fvM8EgiF-FI_6srMQH_jIMxPkIBTK_rq_oirOicSZIkQ0bJjsN2HiN4iwk2hxAAa7w4KIyMdGfCvTdK3Oifu9JjifN_HkzWx9BvlR1wytV1cYoh8DVKwI6iwen4XfE96Fhn?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/UE_SjGDIFHh7zNf5fIRn_N_oIgC50898Dk1ANDzXvMOawcOB7ba61dq2diq3c-gLDz_SrJ84fE0VPizAaqVFM4lpr-ixouVDTl13qasuBRV-NTw3XrhH8AxT7EDE4ixqSF6msAPgYaU6B3l9-Wu7Wzikqkp8smrQfn1WmtBUTHc?purpose=inline',
+    'https://images.openai.com/static-rsc-4/rs_fcMzsQaz58bm0v1W1NSj3vLQ7nlGXaQYgFVxYB0G--jp2U2BaSIVH6A4zTxUue1vcrMB0SBLB3nmt7l2Alvn1HCMJVS1C1N9EveAFzmpnLwKuZ6cWUHTDps9XJUYR4Lak4ltiw0QIixmhrZcwLC2vMrd-cVjvRbp-Ii6e6jpZE1V9CId1bSSr2dIR94VU?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/7UZMIo93_hbyMm0HVzlHYM14Nass47TvltSSytd_57hqZdKofTTpUNGOLswnO3iAfRyjJDkLe9qkAX1mwqiSaqQZE4_IxagvZtlT25c4LONwfd-0ZhCpbkGC68w5x_4r2Li4TGse_CMehEJDSnE2TUw1d3RlkOJcC3Z1j2JWbLA?purpose=inline',
+    'https://images.openai.com/static-rsc-4/9KkPgIeDIaFUvBBQ82Togcz2LUoQ1xymgv0v4BlAAZIp58IC1BjwymCHmsqZ-UWDRmvPgtrYHGtswN_2ZZKHNUrvwgTFFB53Aaw0Q7a5Kc7-MPu9FuMt_ZqJOFN5S6V8FtKTKNNcsMRm_txN4Z9_aJ-wdmqb9ufw8lMmuZDj3g2nncNV4J0C-mVhUCW_EESR?purpose=fullsize',
   ],
   'Hip Flexor Stretch': [
-    'https://images.pexels.com/photos/4057104/pexels-photo-4057104.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/4056723/pexels-photo-4056723.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/4056535/pexels-photo-4056535.jpeg?auto=compress&cs=tinysrgb&w=800',
+    'https://images.openai.com/static-rsc-4/OAapr18p4dw55D7V9mk-83tFNsCdyV-Av6agfsAOfW9c5vyeFqvrviaO68dQl1myfesDm9gjqrijlAcnOLhNEjKQSTsq56jh4aKGFIRQQzD7OpcSDJYOzATsVRHUEyNgmQmFKvUcNyvLKBWfNry3J2i4b1P13gFH5cbew19sx8g?purpose=inline',
+    'https://images.openai.com/static-rsc-4/dJ81zhsmYS8cZkiTk1l9P9WkU9zG588Ms39N0jwzUI6hFbX69rwPYZhwVZOqoS9qIBjfyjkBlekBNROrwKpQkbzsWc1PJXhFr9xWvIqbHXg4_uyfnLu6-He03E69ukFC0RFesjtI4WJyGhROszFR1u2a1QgxeOsFJA_FSDvXmFZ0A9L62Cle--FN5dEvWfKv?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/9upwJKYthAaWjJlODJlpdxhUSIsGruG7aJ6DT-PZbfPEYq03IzItOGcTnKwciOeTDCG207qUDyv7rv05hZJyJyoc0vxoy3bGbe8a6VCjfTQxatcXzTHKWpkNd0W3n8N0_shlMynouXGBAxVV3y0bi3mDZRqRGu0kfmn4NycM8qo?purpose=inline',
+    'https://images.openai.com/static-rsc-4/RkmN55fKTNTewApJ5_FU922xQE6Gd_OsZb2CYl16Aqd6o6YN_YpBynT7IufdUcuA-LDO73XrqA8VBinwfS0VQ9sAZ2uLPy0UJQb_ComAEAfEHAf5cwUhrkPvbKRmMxfbvvbm8XuxKR-ldjhFgCzt2oSGYY8Sh81SuUg2XiQvT8sA7nCR2TpqsIvX1zIqY8Le?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/Naxzgu5DVQQkB90svzAMDBz6cP8HZej8iuKoucl67Z8BrKu6ITRVPDDJmADtRzVCwXvwcbYk00CNcT3gWD5AbmN4173BI8o20NTTOPGro8dcOV71pvwWrQgHe-Lk64D7-B8rVSUs8Ei8Mm5N4cfvb6dZs9rHhPH4vQ0eCU-Gd4o?purpose=inline',
+    'https://images.openai.com/static-rsc-4/4rxC0SR0E4V1b4cnZttUeV5FWrNCevDaesidofSHC7Qva90Xhtg3qRVPS1fE4Wt7Q9lGmcKH64tOwIZw7BvnasO-2Wxs63rKWdGeD99jP2B1odsEKzzgNAFoeFVedqPGEPMU9KhG6qExESlPUwKFddcKFiLJvCLD1XQZyi5QFLKZ9ltD-xqyv8JXSyVRUEIX?purpose=fullsize',
   ],
   'Figure 4 Glute Stretch': [
-    'https://images.pexels.com/photos/4057104/pexels-photo-4057104.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/4056535/pexels-photo-4056535.jpeg?auto=compress&cs=tinysrgb&w=800',
-    'https://images.pexels.com/photos/4057112/pexels-photo-4057112.jpeg?auto=compress&cs=tinysrgb&w=800',
+    'https://images.openai.com/static-rsc-4/Ra88VTJOUBQdVw4ljUzmJPWzE3osqWvWGCRKQNNgmfhVi5gzuPhUJM3wXWYyzKEYFj2Hpk1YufAu2eyi28WBp_Unb8Muuk6aX79gSzIuVNGbZf30y4NhzBNrxQCCUmY1iSYfQqZOjq1XV9jwTdZSj8dtmDuUtY00gJqbx_l0hUE?purpose=inline',
+    'https://images.openai.com/static-rsc-4/dWXZylydzXoEZp0ioH4HxraFMHLmm25PPEzdpxf12Q9cE0V2PkSd771sLYeKKS-yqzRQRZM8uyuCYLfcmeL5dl6hXQgj_8MVUs7l_76C31kG7xI-VRCiN55Wb0ieZ-RYyS4Jo1U34enpFsGikA4d4LthUyslREvdicrjROul8rccw4fLgfCAOzlUJ0DSd19l?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/RFFtx7iUWDSTFVOrUyVW768BVnRPOuELjIomTSxKUa_8cTc62weN4yZoXHJOB_haH8Qi2x_uDE8OD-qhYm4v0Ew_DczjmKIJ8xhmtujBUvafrBDyHrLVMVOkj6EkN8RDdyJ44nuFOzKnhELd5cs2Kr8Kpev2g3ZkmWoGnPSOpLI?purpose=inline',
+    'https://images.openai.com/static-rsc-4/i_rh2V3W-ELQOI9H-FegVpgUmAG3YAIFm955Dgb_ACkLEMkN9foga_UB9oxoNiL_A1su_SbmSd7G-PBjmUqJwqJXprCq30KKGgB6W5BRdzEHpBAmlb0imJ2OAAUZ2EsrCR2Knuh15ZtX0qVIrXtaTxxrPBWyVgWyIELWgF-VQGUjZ2tv1HKxBfD8JCiVIDIv?purpose=fullsize',
+    'https://images.openai.com/static-rsc-4/eO7q3xOZGAKDdJhDV-HgkgzapaOw99qIWqfnoUQ-K6nLqu4fqqHwEvYwk9RPs8bCbsrIQ45qMeBlNDkH_KN0Kvyy3IJlB2MtvaEXY8rdP59LuTJbhQeLtPS3FEjS_A6ZXQXoZe3kGxhSBuJkGC5p-oEM2SUZ0il1_Uv-JNEa5-4?purpose=inline',
+    'https://images.openai.com/static-rsc-4/k91LEI0dQqEkkDjF93I3cW21ZdhBxfu3TDOIQMq-cbycsC3oLVdPdOgPaUbbgUi6kny1phebPZRlWXUWxyDIew2p7SEjBRsnJw6HDJynpYDre-yt03a6TzGqXCsgKcaxt8C4Xer0uvwbOiFRV3sjUzRW4Dhq5mjC5HKqu5A6bSy9z9wbn8xUXAKUsbKFP1Y8?purpose=fullsize',
+  ],
+  'Band Pull-Apart': [
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Build%20posture%20and%20shoulder%20strength%E2%80%94one%20band%20pull-apart%20at%20a%20time.png',
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Back-flyes-with-resistance-bands-1.png',
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Back_flys_exercise_band_1.svg',
+  ],
+  'Lateral Raise': [
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Dumbbell-lateral-raises-1.png',
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Dumbbell-lateral-raises-2.png',
+  ],
+  'Overhead Tricep Extension': [
+    'https://commons.wikimedia.org/wiki/Special:FilePath/TRX%20exercise%20tricep%20extension.jpg',
+    'https://commons.wikimedia.org/wiki/Special:FilePath/TRX%20exercise%20tricep%20extension%203.jpg',
+  ],
+  'Goblet Squat': [
+    'https://upload.wikimedia.org/wikipedia/commons/2/26/Personal_training_kettle_bell_squat.jpg',
+  ],
+  'Hip Abductor': [
+    'https://upload.wikimedia.org/wikipedia/commons/f/f9/Hip_abductor_machine.jpg',
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Thigh-abductor-1.gif',
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Hip_abduction-CDC_strength_training_for_older_adults.gif',
+  ],
+  'Single Arm Dumbbell Row': [
+    'https://www.puregym.com/media/htyfe25b/single-arm-dumbbell-row.jpg?quality=80',
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Rear-deltoid-row-1.png',
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Rear_deltoid_row_dumbbell_1.svg',
+  ],
+  'Hip 90/90 Stretch': [
+    'https://assets.clevelandclinic.org/transform/07b22eaf-c57b-4ffe-8464-a51324d39975/9090HipStretch-1319738684-770x533-1_jpg',
+  ],
+  'Pigeon Pose': [
+    'https://upload.wikimedia.org/wikipedia/commons/8/8e/Kapotasana_-_Pigeon_pose.jpg',
+  ],
+  'Foam Roll - ITB / Glutes': [
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Foam_rolling.jpg/3840px-Foam_rolling.jpg',
+  ],
+  'Overhead Tricep Stretch': [
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Personal%20training%20tricep%20stretches.jpg',
+  ],
+  'Lat Stretch': [
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Back%20stretch%20workout.jpg',
+  ],
+  'Machine Chest Press': [
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Girl_doing_chest_press_machine_exercise.jpg',
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Sandown_outdoor_gym_chest_press.JPG',
+  ],
+  'Close-Grip Bench Press': [
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Close-grip-bench-press-1.png',
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Close-grip-bench-press-2.png',
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Close_grip_barbell_bench_press_1.svg',
+  ],
+  'Preacher Curl': [
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Preacher-curl-1.gif',
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Two-arm-preacher-curl-2.gif',
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Preacher-curl-3-2.gif',
+  ],
+  'Lying Tricep Extension': [
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Lying-triceps-extension-2-2.gif',
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Decline-close-grip-bench-to-skull-crusher-1.png',
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Decline_close_grip_bench_to_skull_crusher_1.svg',
+  ],
+  'Leg Extension': [
+    'https://commons.wikimedia.org/wiki/Special:FilePath/LegExtensionMachineExercise.JPG',
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Leg-extensions-1-672x1024.png',
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Leg-extensions-2-672x1024.png',
+  ],
+  'Adductor Machine': [
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Thigh-adductor-1.gif',
+  ],
+  'Seated Calf Raise': [
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Seated-calf-raise-1.gif',
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Seated-one-leg-calf-raise-1.gif',
+  ],
+  'Box Squat': [
+    'https://upload.wikimedia.org/wikipedia/commons/8/88/Exercise_Chair_Squat.png',
+  ],
+  'Step-Ups (Low Box)': [
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Step-ups-1-801x1024.png',
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Step-ups-2-2-553x1024.png',
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Step-ups-3-801x1024.png',
+  ],
+  'Reverse Lunge (Supported)': [
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Rear-lunges-1-1024x1015.png',
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Rear_lunges_with_barbell_2.svg',
+  ],
+  'Single-Leg Press (Light)': [
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Leg_Press.jpg',
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Leg_Press_1.jpg',
+  ],
+  'Rowing Intervals': [
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Ergs_in_the_College_Gym.jpg',
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Gjessing_rowing_ergometer.jpg',
+    'https://commons.wikimedia.org/wiki/Special:FilePath/TechnoGym_indoor_rowing_machines_demonstration_at_FIBO_2019_in_Cologne,_Germany_(47952483303).jpg',
+  ],
+  'Ski Erg': [
+    'https://commons.wikimedia.org/wiki/Special:FilePath/CrossFit_workout_on_SkiErg_DSC1807.jpg',
+  ],
+  'Incline Treadmill Walk': [
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Woman_in_the_gym_listening_to_the_music_and_running_on_treadmill.jpg',
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Young_blonde_woman_running_on_a_treadmill_in_the_gym.jpg',
+  ],
+  'Assault Bike Intervals': [
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Assault_Bike_Spartan_Games_2.jpg',
+    'https://commons.wikimedia.org/wiki/Special:FilePath/District_Crossfit_Class_Warfare-244.jpg',
+  ],
+  "Farmer's Carry": [
+    "https://commons.wikimedia.org/wiki/Special:FilePath/Gregor_Stegnar_Farmer's_Walk.JPG",
+    "https://commons.wikimedia.org/wiki/Special:FilePath/Farmer's_Walk.jpg",
+    "https://commons.wikimedia.org/wiki/Special:FilePath/Farmer's_Walk_equipment.JPG",
   ],
 }
 
-export function getExerciseImages(name: string) {
-  return exerciseMedia[name] ?? []
+function getImagePurpose(url: string) {
+  if (url.includes('purpose=inline')) return 'inline'
+  if (url.includes('purpose=fullsize')) return 'fullsize'
+  return 'default'
+}
+
+export function getExerciseImages(name: string): ExerciseImage[] {
+  const urls = exerciseMedia[name] ?? []
+  const images: ExerciseImage[] = []
+
+  for (let index = 0; index < urls.length; index += 1) {
+    const currentUrl = urls[index]
+    const currentPurpose = getImagePurpose(currentUrl)
+
+    if (currentPurpose === 'fullsize') continue
+
+    if (currentPurpose === 'inline') {
+      const nextUrl = urls[index + 1]
+      const nextPurpose = nextUrl ? getImagePurpose(nextUrl) : 'default'
+
+      images.push({
+        thumbnailUrl: currentUrl,
+        fullsizeUrl: nextPurpose === 'fullsize' ? nextUrl : currentUrl,
+      })
+
+      if (nextPurpose === 'fullsize') index += 1
+      continue
+    }
+
+    images.push({
+      thumbnailUrl: currentUrl,
+      fullsizeUrl: currentUrl,
+    })
+  }
+
+  const deduped = images.filter((image, index, collection) => {
+    return collection.findIndex((candidate) => candidate.thumbnailUrl === image.thumbnailUrl) === index
+  })
+
+  return deduped.slice(0, 3)
 }
