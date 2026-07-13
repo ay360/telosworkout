@@ -1086,7 +1086,6 @@ function TrackerApp({
       )
       const migrated = migratePersistedData(parsed)
       setWeekMonday(migrated.weekStartedAt)
-      setDay(migrated.day)
       setHistory(migrated.history)
       setWeeklyMetrics(migrated.weeklyMetrics)
       setWorkoutTemplates(migrated.workoutTemplates)
@@ -1199,7 +1198,6 @@ function TrackerApp({
           if (snapshot.exists()) {
             const remoteData = migratePersistedData(snapshot.data())
             setWeekMonday(remoteData.weekStartedAt)
-            setDay(remoteData.day)
             setHistory(remoteData.history)
             setWeeklyMetrics(remoteData.weeklyMetrics)
             setWorkoutTemplates(remoteData.workoutTemplates)
@@ -1637,7 +1635,6 @@ function TrackerApp({
       const parsed = JSON.parse(text)
       const migrated = migratePersistedData(parsed)
       setWeekMonday(migrated.weekStartedAt)
-      setDay(migrated.day)
       setHistory(migrated.history)
       setWeeklyMetrics(migrated.weeklyMetrics)
       setWorkoutTemplates(migrated.workoutTemplates)
