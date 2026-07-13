@@ -1491,6 +1491,15 @@ function TrackerApp({
     setStatus(`Removed ${exerciseName} from ${day}`)
   }
 
+  const clearDayEntries = () => {
+    setHistory((previous) => {
+      const next = { ...previous }
+      delete next[workoutKey]
+      return next
+    })
+    setStatus(`${day} entries cleared`)
+  }
+
   const moveExerciseForCurrentWeek = (exerciseName: string, toDay: string) => {
     if (day === toDay) return
 
@@ -1855,6 +1864,16 @@ function TrackerApp({
               {DAY_ORDER.map((dayOption) => (
                 <button key={dayOption} className={day === dayOption ? 'active' : ''} onClick={() => setDay(dayOption)}>{dayOption}</button>
               ))}
+              {Object.values(workoutEntries).some(hasExerciseContent) && (
+                <button
+                  type="button"
+                  className="reset-day-btn"
+                  onClick={clearDayEntries}
+                  title={`Clear all logged entries for ${day}`}
+                >
+                  Reset day
+                </button>
+              )}
             </div>
           </div>
 

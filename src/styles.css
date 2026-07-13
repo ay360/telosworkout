@@ -1649,3 +1649,19 @@ progress {
   background: rgba(255, 252, 248, 0.98);
   color: var(--accent);
 }
+
+.reset-day-btn {
+  margin-left: auto;
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.reset-day-btn:hover {
+  color: var(--accent-deep);
+  text-decoration: underline;
+}
