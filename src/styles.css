@@ -1650,16 +1650,19 @@ progress {
   color: var(--accent);
 }
 
+.reset-day-row {
+  display: flex;
+  justify-content: flex-end;
+  padding: 2px 0 4px;
+  border-top: 1px solid var(--line);
+}
 .reset-day-btn {
-  margin-left: auto;
-  padding: 4px 10px;
+  padding: 2px 0;
   font-size: 0.75rem;
   background: transparent;
   border: none;
   color: var(--text-muted);
   cursor: pointer;
-  white-space: nowrap;
-  flex-shrink: 0;
 }
 .reset-day-btn:hover {
   color: var(--accent-deep);

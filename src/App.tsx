@@ -1864,18 +1864,15 @@ function TrackerApp({
               {DAY_ORDER.map((dayOption) => (
                 <button key={dayOption} className={day === dayOption ? 'active' : ''} onClick={() => setDay(dayOption)}>{dayOption}</button>
               ))}
-              {Object.values(workoutEntries).some(hasExerciseContent) && (
-                <button
-                  type="button"
-                  className="reset-day-btn"
-                  onClick={clearDayEntries}
-                  title={`Clear all logged entries for ${day}`}
-                >
-                  Reset day
-                </button>
-              )}
             </div>
           </div>
+          {Object.values(workoutEntries).some(hasExerciseContent) && (
+            <div className="reset-day-row">
+              <button type="button" className="reset-day-btn" onClick={clearDayEntries}>
+                Reset {day}
+              </button>
+            </div>
+          )}
 
           {showAddExercise && (
             <div className="addon-filter-row top-gap">
