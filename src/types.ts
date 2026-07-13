@@ -87,6 +87,18 @@ export type PersistedDataV3 = Omit<PersistedDataV2, 'version'> & {
   weekStartedAt?: string
 }
 
+export type PersistedDataV4 = {
+  version: 4
+  weekStartedAt: string
+  day: string
+  history: Record<string, Record<string, ExerciseEntry>>
+  weeklyMetrics: Record<string, Metrics>
+  workoutTemplates: Record<string, WorkoutDay>
+  workoutOverrides: Record<string, WorkoutDay>
+  goal?: Goal
+  programCompletedAt?: string
+}
+
 export type LegacyData = Partial<Omit<PersistedDataV2, 'version'>>
 
 export type PreviewDevice = {

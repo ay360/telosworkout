@@ -43,6 +43,7 @@ import type {
   LegacyData,
   Metrics,
   PersistedDataV3,
+  PersistedDataV4,
   PreviewDevice,
   SetEntry,
   WorkoutDay,
@@ -145,18 +146,23 @@ function getDefaultWorkoutDay() {
 }
 
 function parseWorkoutKey(workoutKey: string) {
-  const match = workoutKey.match(/^week-(\d+)-(.+)$/)
+  const match = workoutKey.match(/^week-(\d{4}-\d{2}-\d{2})-(.+)$/)
   if (!match) return null
-
-  const parsedWeek = Number.parseInt(match[1], 10)
   const dayIndex = DAY_ORDER.indexOf(match[2] as (typeof DAY_ORDER)[number])
-  if (Number.isNaN(parsedWeek) || dayIndex < 0) return null
-
-  return { week: parsedWeek, day: match[2], order: parsedWeek * 10 + dayIndex }
+  if (dayIndex < 0) return null
+  return { weekMonday: match[1], day: match[2], sortKey: `${match[1]}-${dayIndex}` }
 }
 
-function formatWorkoutKey(week: number, day: string) {
-  return `week-${week}-${day}`
+function parseLegacyWorkoutKey(workoutKey: string) {
+  const match = workoutKey.match(/^week-(\d+)-(.+)$/)
+  if (!match) return null
+  const parsedWeek = Number.parseInt(match[1], 10)
+  if (Number.isNaN(parsedWeek)) return null
+  return { week: parsedWeek, day: match[2] }
+}
+
+function formatWorkoutKey(weekMonday: string, day: string) {
+  return `week-${weekMonday}-${day}`
 }
 
 function createLoggedExerciseFromEntry(name: string, entry: ExerciseEntry): Exercise {
@@ -183,30 +189,30 @@ function mergeLoggedExercises(workout: WorkoutDay, entries: Record<string, Exerc
 }
 
 function getWorkoutForWeekDay(
-  week: number,
+  weekMonday: string,
   day: string,
   templates: Record<string, WorkoutDay>,
   overrides: Record<string, WorkoutDay>,
   history: Record<string, Record<string, ExerciseEntry>>,
 ) {
-  const key = formatWorkoutKey(week, day)
+  const key = formatWorkoutKey(weekMonday, day)
   const workout = overrides[key] ?? templates[day] ?? baseWorkoutTemplates[day]
   return mergeLoggedExercises(workout, history[key] || {})
 }
 
-function getWorkoutOverrideKey(week: number, day: string) {
-  return formatWorkoutKey(week, day)
+function getWorkoutOverrideKey(weekMonday: string, day: string) {
+  return formatWorkoutKey(weekMonday, day)
 }
 
 function setWorkoutOverrideForDay(
   overrides: Record<string, WorkoutDay>,
-  week: number,
+  weekMonday: string,
   day: string,
   workout: WorkoutDay,
 ) {
   return {
     ...overrides,
-    [getWorkoutOverrideKey(week, day)]: workout,
+    [getWorkoutOverrideKey(weekMonday, day)]: workout,
   }
 }
 
@@ -246,8 +252,8 @@ function findPreviousExerciseEntry(
       return parsed && entry && hasExerciseContent(entry) ? { parsed, entry } : null
     })
     .filter((item): item is { parsed: NonNullable<ReturnType<typeof parseWorkoutKey>>, entry: ExerciseEntry } => Boolean(item))
-    .filter((item) => !current || item.parsed.order < current.order)
-    .sort((a, b) => b.parsed.order - a.parsed.order)
+    .filter((item) => !current || item.parsed.sortKey < current.sortKey)
+    .sort((a, b) => (b.parsed.sortKey > a.parsed.sortKey ? 1 : -1))
 
   return entries[0]?.entry ?? null
 }
@@ -398,7 +404,7 @@ function parseLoggedNumber(value: string) {
 }
 
 function getReadinessSummary(
-  week: number,
+  weekMonday: string,
   history: Record<string, Record<string, ExerciseEntry>>,
   metrics: Metrics,
   templates: Record<string, WorkoutDay>,
@@ -412,8 +418,8 @@ function getReadinessSummary(
   const notes: string[] = []
 
   DAY_ORDER.forEach((dayOption) => {
-    const workoutForDay = getWorkoutForWeekDay(week, dayOption, templates, overrides, history)
-    const entriesForDay = history[formatWorkoutKey(week, dayOption)] || {}
+    const workoutForDay = getWorkoutForWeekDay(weekMonday, dayOption, templates, overrides, history)
+    const entriesForDay = history[formatWorkoutKey(weekMonday, dayOption)] || {}
 
     workoutForDay.exercises.forEach((exercise) => {
       const entry = entriesForDay[exercise.name]
@@ -480,85 +486,137 @@ function getWeekStartISO(date: Date) {
   return `${year}-${month}-${dayOfMonth}`
 }
 
-function countWeeksBetween(fromISO: string, toISO: string) {
-  const from = new Date(`${fromISO}T00:00:00`)
-  const to = new Date(`${toISO}T00:00:00`)
-  if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) return 0
-  return Math.max(0, Math.round((to.getTime() - from.getTime()) / (7 * 24 * 60 * 60 * 1000)))
+function weekMondayForNumber(weekNumber: number, storedWeek: number, storedWeekStartISO: string): string {
+  const storedDate = new Date(`${storedWeekStartISO}T00:00:00`)
+  const diffMs = (weekNumber - storedWeek) * 7 * 24 * 60 * 60 * 1000
+  return getWeekStartISO(new Date(storedDate.getTime() + diffMs))
 }
 
-function getMaxTrackedWeek(
-  week: number,
+function formatWeekLabel(isoDate: string) {
+  const date = new Date(`${isoDate}T00:00:00`)
+  return `w/c ${date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`
+}
+
+function getTrackedWeekMondayDates(
+  currentWeekMonday: string,
   history: Record<string, Record<string, ExerciseEntry>>,
-  weeklyMetrics: Record<number, Metrics>,
-) {
-  let max = week
+  weeklyMetrics: Record<string, Metrics>,
+): string[] {
+  const dates = new Set<string>([currentWeekMonday])
   Object.keys(history).forEach((key) => {
     const parsed = parseWorkoutKey(key)
-    if (parsed && parsed.week > max) max = parsed.week
+    if (parsed) dates.add(parsed.weekMonday)
   })
   Object.keys(weeklyMetrics).forEach((key) => {
-    const parsedWeek = Number.parseInt(key, 10)
-    if (!Number.isNaN(parsedWeek) && parsedWeek > max) max = parsedWeek
+    if (/^\d{4}-\d{2}-\d{2}$/.test(key)) dates.add(key)
   })
-  return max
+  return Array.from(dates).sort()
 }
 
-function migratePersistedData(raw: unknown): PersistedDataV3 {
-  const fallback: PersistedDataV3 = {
-    version: 3,
-    week: 1,
+function migratePersistedData(raw: unknown): PersistedDataV4 {
+  const currentWeekStart = getWeekStartISO(new Date())
+
+  const fallback: PersistedDataV4 = {
+    version: 4,
+    weekStartedAt: currentWeekStart,
     day: getDefaultWorkoutDay(),
     history: {},
-    weeklyMetrics: { 1: { ...defaultMetrics } },
+    weeklyMetrics: { [currentWeekStart]: { ...defaultMetrics } },
     workoutTemplates: baseWorkoutTemplates,
     workoutOverrides: {},
-    goal: 'Maintain',
+    goal: undefined,
   }
 
   if (!raw || typeof raw !== 'object') return fallback
 
-  const data = raw as Partial<PersistedDataV3 & LegacyData>
-  const history = typeof data.history === 'object' && data.history ? data.history : {}
+  type RawData = {
+    version?: number
+    week?: number
+    weekStartedAt?: string
+    day?: string
+    history?: Record<string, Record<string, ExerciseEntry>>
+    weeklyMetrics?: Record<string | number, Metrics>
+    workoutTemplates?: Record<string, WorkoutDay>
+    workoutOverrides?: Record<string, WorkoutDay>
+    goal?: string
+    programCompletedAt?: string
+  }
+  const data = raw as RawData
+
+  if (data.version === 4) {
+    return {
+      version: 4,
+      weekStartedAt: currentWeekStart,
+      day: typeof data.day === 'string' && DAY_ORDER.includes(data.day as (typeof DAY_ORDER)[number])
+        ? data.day
+        : getDefaultWorkoutDay(),
+      history: typeof data.history === 'object' && data.history ? data.history as Record<string, Record<string, ExerciseEntry>> : {},
+      weeklyMetrics: typeof data.weeklyMetrics === 'object' && data.weeklyMetrics ? data.weeklyMetrics as Record<string, Metrics> : { [currentWeekStart]: { ...defaultMetrics } },
+      workoutTemplates: baseWorkoutTemplates,
+      workoutOverrides: typeof data.workoutOverrides === 'object' && data.workoutOverrides ? data.workoutOverrides as Record<string, WorkoutDay> : {},
+      goal: (data.goal && (['Maintain', 'Cut', 'Bulk'] as string[]).includes(data.goal)) ? data.goal as Goal : undefined,
+      programCompletedAt: typeof data.programCompletedAt === 'string' ? data.programCompletedAt : undefined,
+    }
+  }
+
+  // v2 / v3 — remap integer-keyed history, weeklyMetrics, workoutOverrides to ISO date keys
+  const rawHistory = typeof data.history === 'object' && data.history ? data.history as Record<string, Record<string, ExerciseEntry>> : {}
+  const rawMetrics = typeof data.weeklyMetrics === 'object' && data.weeklyMetrics ? data.weeklyMetrics as Record<string | number, Metrics> : {}
+  const rawOverrides = typeof data.workoutOverrides === 'object' && data.workoutOverrides ? data.workoutOverrides as Record<string, WorkoutDay> : {}
+
+  const storedWeek = typeof data.week === 'number' ? Math.max(1, data.week) : 1
+  const storedWeekStartISO = typeof data.weekStartedAt === 'string' ? data.weekStartedAt : currentWeekStart
+
+  const remapKey = (key: string) => {
+    const legacy = parseLegacyWorkoutKey(key)
+    if (!legacy) return key
+    return formatWorkoutKey(weekMondayForNumber(legacy.week, storedWeek, storedWeekStartISO), legacy.day)
+  }
+
+  const history: Record<string, Record<string, ExerciseEntry>> = {}
+  Object.entries(rawHistory).forEach(([key, value]) => { history[remapKey(key)] = value })
+
+  const weeklyMetrics: Record<string, Metrics> = {}
+  Object.entries(rawMetrics).forEach(([key, value]) => {
+    const n = Number.parseInt(key, 10)
+    const mappedKey = Number.isNaN(n) ? key : weekMondayForNumber(n, storedWeek, storedWeekStartISO)
+    weeklyMetrics[mappedKey] = value
+  })
+
+  const workoutOverrides: Record<string, WorkoutDay> = {}
+  Object.entries(rawOverrides).forEach(([key, value]) => { workoutOverrides[remapKey(key)] = value })
+
   const hasLoggedHistory = Object.values(history).some((session) => Object.keys(session ?? {}).length > 0)
 
-  // The week counter is no longer user-facing: it advances automatically with the
-  // calendar so history and weekly metrics stay grouped by real training weeks.
-  const currentWeekStart = getWeekStartISO(new Date())
-  const storedWeekStart = typeof data.weekStartedAt === 'string' ? data.weekStartedAt : currentWeekStart
-  const storedWeek = typeof data.week === 'number' ? Math.max(1, data.week) : 1
-
   return {
-    version: 3,
-    week: storedWeek + countWeeksBetween(storedWeekStart, currentWeekStart),
+    version: 4,
+    weekStartedAt: currentWeekStart,
     day: typeof data.day === 'string' && DAY_ORDER.includes(data.day as (typeof DAY_ORDER)[number])
       ? data.day
       : getDefaultWorkoutDay(),
     history,
-    weeklyMetrics: typeof data.weeklyMetrics === 'object' && data.weeklyMetrics ? data.weeklyMetrics : { 1: { ...defaultMetrics } },
+    weeklyMetrics,
     workoutTemplates: baseWorkoutTemplates,
-    workoutOverrides: typeof data.workoutOverrides === 'object' && data.workoutOverrides ? data.workoutOverrides : {},
+    workoutOverrides,
     goal: (data.goal && (['Maintain', 'Cut', 'Bulk'] as string[]).includes(data.goal)) ? data.goal as Goal : undefined,
     programCompletedAt: typeof data.programCompletedAt === 'string'
       ? data.programCompletedAt
       : hasLoggedHistory ? new Date().toISOString() : undefined,
-    weekStartedAt: currentWeekStart,
   }
 }
 
 function buildPayload(
-  week: number,
+  weekMonday: string,
   day: string,
   history: Record<string, Record<string, ExerciseEntry>>,
-  weeklyMetrics: Record<number, Metrics>,
+  weeklyMetrics: Record<string, Metrics>,
   workoutTemplates: Record<string, WorkoutDay>,
   workoutOverrides: Record<string, WorkoutDay>,
   goal: GoalFilter,
   programCompletedAt: string | undefined,
-  weekStartedAt: string | undefined,
-): PersistedDataV3 {
+): PersistedDataV4 {
   const storedGoal = goal !== 'All' ? goal as Goal : undefined
-  return { version: 3, week, day, history, weeklyMetrics, workoutTemplates, workoutOverrides, goal: storedGoal, programCompletedAt, weekStartedAt }
+  return { version: 4, weekStartedAt: weekMonday, day, history, weeklyMetrics, workoutTemplates, workoutOverrides, goal: storedGoal, programCompletedAt }
 }
 
 function downloadJson(filename: string, data: unknown) {
@@ -981,7 +1039,6 @@ function TrackerApp({
   const [libraryGoal, setLibraryGoal] = useState<'All' | 'Cut' | 'Bulk'>('All')
   const [goal, setGoal] = useState<GoalFilter>('All')
   const [programCompletedAt, setProgramCompletedAt] = useState<string | undefined>(undefined)
-  const [weekStartedAt, setWeekStartedAt] = useState<string | undefined>(undefined)
   const [showCompletionBanner, setShowCompletionBanner] = useState(false)
   const [showAddExercise, setShowAddExercise] = useState(false)
   const [addFilter, setAddFilter] = useState<'All' | FreeEntryExercise['category']>('All')
@@ -989,7 +1046,7 @@ function TrackerApp({
   const [daySwapDraft, setDaySwapDraft] = useState<DaySwapDraft>({ fromDay: 'Thu', toDay: 'Fri' })
   const [showAdminMenu, setShowAdminMenu] = useState(false)
   const [showBackToTop, setShowBackToTop] = useState(false)
-  const [week, setWeek] = useState(1)
+  const [weekMonday, setWeekMonday] = useState<string>(getWeekStartISO(new Date()))
   const [day, setDay] = useState(getDefaultWorkoutDay)
   const [history, setHistory] = useState<Record<string, Record<string, ExerciseEntry>>>({})
   const [expandedExercises, setExpandedExercises] = useState<Record<string, boolean>>(readSessionExpanded)
@@ -997,7 +1054,7 @@ function TrackerApp({
     warmup: true,
     cooldown: false,
   })
-  const [weeklyMetrics, setWeeklyMetrics] = useState<Record<number, Metrics>>({ 1: { ...defaultMetrics } })
+  const [weeklyMetrics, setWeeklyMetrics] = useState<Record<string, Metrics>>(() => ({ [getWeekStartISO(new Date())]: { ...defaultMetrics } }))
   const [workoutTemplates, setWorkoutTemplates] = useState<Record<string, WorkoutDay>>(baseWorkoutTemplates)
   const [workoutOverrides, setWorkoutOverrides] = useState<Record<string, WorkoutDay>>({})
   const [status, setStatus] = useState('Autosave ready')
@@ -1028,7 +1085,7 @@ function TrackerApp({
         parsed && typeof parsed === 'object' && (parsed as { programCompletedAt?: unknown }).programCompletedAt,
       )
       const migrated = migratePersistedData(parsed)
-      setWeek(migrated.week)
+      setWeekMonday(migrated.weekStartedAt)
       setDay(migrated.day)
       setHistory(migrated.history)
       setWeeklyMetrics(migrated.weeklyMetrics)
@@ -1036,7 +1093,6 @@ function TrackerApp({
       setWorkoutOverrides(migrated.workoutOverrides ?? {})
       setGoal((migrated.goal as GoalFilter | undefined) ?? 'All')
       setProgramCompletedAt(migrated.programCompletedAt)
-      setWeekStartedAt(migrated.weekStartedAt)
       if (!hadCompletionStamp && migrated.programCompletedAt) {
         setShowCompletionBanner(true)
       }
@@ -1050,10 +1106,10 @@ function TrackerApp({
 
   useEffect(() => {
     if (!loadedRef.current) return
-    const payload = buildPayload(week, day, history, weeklyMetrics, workoutTemplates, workoutOverrides, goal, programCompletedAt, weekStartedAt)
+    const payload = buildPayload(weekMonday, day, history, weeklyMetrics, workoutTemplates, workoutOverrides, goal, programCompletedAt)
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload))
     setStatus(`Local autosaved ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`)
-  }, [week, day, history, weeklyMetrics, workoutTemplates, workoutOverrides, goal, programCompletedAt, weekStartedAt])
+  }, [weekMonday, day, history, weeklyMetrics, workoutTemplates, workoutOverrides, goal, programCompletedAt])
 
   useEffect(() => {
     try { sessionStorage.setItem(SESSION_EXPANDED_KEY, JSON.stringify(expandedExercises)) } catch {}
@@ -1136,13 +1192,13 @@ function TrackerApp({
         }
 
         setSyncStatus('Checking remote data…')
-        const payload = buildPayload(week, day, history, weeklyMetrics, workoutTemplates, workoutOverrides, goal, programCompletedAt, weekStartedAt)
+        const payload = buildPayload(weekMonday, day, history, weeklyMetrics, workoutTemplates, workoutOverrides, goal, programCompletedAt)
 
         try {
           const snapshot = await getDoc(getRemoteDocRef(nextUser))
           if (snapshot.exists()) {
             const remoteData = migratePersistedData(snapshot.data())
-            setWeek(remoteData.week)
+            setWeekMonday(remoteData.weekStartedAt)
             setDay(remoteData.day)
             setHistory(remoteData.history)
             setWeeklyMetrics(remoteData.weeklyMetrics)
@@ -1150,7 +1206,6 @@ function TrackerApp({
             setWorkoutOverrides(remoteData.workoutOverrides ?? {})
             setGoal((remoteData.goal as GoalFilter | undefined) ?? 'All')
             setProgramCompletedAt(remoteData.programCompletedAt)
-            setWeekStartedAt(remoteData.weekStartedAt)
             setSyncStatus('Remote data loaded')
             setStatus('Remote data is now active on this device')
           } else {
@@ -1197,7 +1252,7 @@ function TrackerApp({
 
     syncTimerRef.current = window.setTimeout(async () => {
       try {
-        const payload = buildPayload(week, day, history, weeklyMetrics, workoutTemplates, workoutOverrides, goal, programCompletedAt, weekStartedAt)
+        const payload = buildPayload(weekMonday, day, history, weeklyMetrics, workoutTemplates, workoutOverrides, goal, programCompletedAt)
         setSyncStatus('Syncing to Firebase…')
         await setDoc(getRemoteDocRef(user), {
           ...payload,
@@ -1216,12 +1271,12 @@ function TrackerApp({
         window.clearTimeout(syncTimerRef.current)
       }
     }
-  }, [day, history, remoteSyncEnabled, user, week, weeklyMetrics, workoutTemplates, workoutOverrides, goal, programCompletedAt, weekStartedAt])
+  }, [day, history, remoteSyncEnabled, user, weekMonday, weeklyMetrics, workoutTemplates, workoutOverrides, goal, programCompletedAt])
 
-  const workoutKey = formatWorkoutKey(week, day)
+  const workoutKey = formatWorkoutKey(weekMonday, day)
   const workoutEntries = history[workoutKey] || {}
-  const workout = getWorkoutForWeekDay(week, day, workoutTemplates, workoutOverrides, history)
-  const metrics = weeklyMetrics[week] || defaultMetrics
+  const workout = getWorkoutForWeekDay(weekMonday, day, workoutTemplates, workoutOverrides, history)
+  const metrics = weeklyMetrics[weekMonday] || defaultMetrics
 
   const setWorkoutEntry = (exerciseName: string, value: ExerciseEntry) => {
     setHistory((previous) => ({
@@ -1236,8 +1291,8 @@ function TrackerApp({
   const setMetrics = (patch: Partial<Metrics>) => {
     setWeeklyMetrics((previous) => ({
       ...previous,
-      [week]: {
-        ...(previous[week] || { ...defaultMetrics }),
+      [weekMonday]: {
+        ...(previous[weekMonday] || { ...defaultMetrics }),
         ...patch,
       },
     }))
@@ -1254,36 +1309,35 @@ function TrackerApp({
 
   const weeklyCompletion = useMemo(() => {
     const completed = MAIN_DAYS.filter((mainDay) => {
-      const exercisesForDay = getWorkoutForWeekDay(week, mainDay, workoutTemplates, workoutOverrides, history).exercises
-      const entriesForDay = history[formatWorkoutKey(week, mainDay)] || {}
+      const exercisesForDay = getWorkoutForWeekDay(weekMonday, mainDay, workoutTemplates, workoutOverrides, history).exercises
+      const entriesForDay = history[formatWorkoutKey(weekMonday, mainDay)] || {}
       return exercisesForDay.some((exercise) => {
         const entry = entriesForDay[exercise.name]
         return entry ? isExerciseComplete(entry, exercise.sets, exercise.name) : false
       })
     }).length
     return Math.round((completed / MAIN_DAYS.length) * 100)
-  }, [history, week, workoutTemplates, workoutOverrides])
+  }, [history, weekMonday, workoutTemplates, workoutOverrides])
 
-  const maxTrackedWeek = useMemo(() => getMaxTrackedWeek(week, history, weeklyMetrics), [week, history, weeklyMetrics])
+  const trackedWeekMondayDates = useMemo(
+    () => getTrackedWeekMondayDates(weekMonday, history, weeklyMetrics),
+    [weekMonday, history, weeklyMetrics],
+  )
 
   const allWeeksSummary = useMemo(() => {
-    return Array.from({ length: maxTrackedWeek }, (_, index) => index + 1).map((weekNumber) => {
+    return trackedWeekMondayDates.map((weekMon) => {
       const sessionsDone = MAIN_DAYS.filter((mainDay) => {
-        const exercisesForDay = getWorkoutForWeekDay(weekNumber, mainDay, workoutTemplates, workoutOverrides, history).exercises
-        const entriesForDay = history[formatWorkoutKey(weekNumber, mainDay)] || {}
+        const exercisesForDay = getWorkoutForWeekDay(weekMon, mainDay, workoutTemplates, workoutOverrides, history).exercises
+        const entriesForDay = history[formatWorkoutKey(weekMon, mainDay)] || {}
         return exercisesForDay.some((exercise) => {
           const entry = entriesForDay[exercise.name]
           return entry ? isExerciseComplete(entry, exercise.sets, exercise.name) : false
         })
       }).length
-      const weekMetrics = weeklyMetrics[weekNumber] || defaultMetrics
-      return {
-        week: weekNumber,
-        sessionsDone,
-        ...weekMetrics,
-      }
+      const weekMetrics = weeklyMetrics[weekMon] || defaultMetrics
+      return { weekMonday: weekMon, sessionsDone, ...weekMetrics }
     })
-  }, [history, maxTrackedWeek, weeklyMetrics, workoutTemplates, workoutOverrides])
+  }, [history, trackedWeekMondayDates, weeklyMetrics, workoutTemplates, workoutOverrides])
 
   const bestBench = useMemo(() => {
     let best = 0
@@ -1307,8 +1361,8 @@ function TrackerApp({
     let overallLoggedSets = 0
 
     DAY_ORDER.forEach((dayOption) => {
-      const exercisesForDay = getWorkoutForWeekDay(week, dayOption, workoutTemplates, workoutOverrides, history).exercises
-      const entriesForDay = history[formatWorkoutKey(week, dayOption)] || {}
+      const exercisesForDay = getWorkoutForWeekDay(weekMonday, dayOption, workoutTemplates, workoutOverrides, history).exercises
+      const entriesForDay = history[formatWorkoutKey(weekMonday, dayOption)] || {}
       weeklyPlannedExercises += exercisesForDay.length
 
       exercisesForDay.forEach((exercise) => {
@@ -1331,10 +1385,10 @@ function TrackerApp({
       })
     })
 
-    Array.from({ length: maxTrackedWeek }, (_, index) => index + 1).forEach((weekNumber) => {
+    trackedWeekMondayDates.forEach((weekMon) => {
       MAIN_DAYS.forEach((mainDay) => {
-        const exercisesForDay = getWorkoutForWeekDay(weekNumber, mainDay, workoutTemplates, workoutOverrides, history).exercises
-        const entriesForDay = history[formatWorkoutKey(weekNumber, mainDay)] || {}
+        const exercisesForDay = getWorkoutForWeekDay(weekMon, mainDay, workoutTemplates, workoutOverrides, history).exercises
+        const entriesForDay = history[formatWorkoutKey(weekMon, mainDay)] || {}
         if (exercisesForDay.some((exercise) => {
           const entry = entriesForDay[exercise.name]
           return entry ? isExerciseComplete(entry, exercise.sets, exercise.name) : false
@@ -1344,7 +1398,7 @@ function TrackerApp({
       })
 
       DAY_ORDER.forEach((dayOption) => {
-        Object.values(history[formatWorkoutKey(weekNumber, dayOption)] || {}).forEach((entry) => {
+        Object.values(history[formatWorkoutKey(weekMon, dayOption)] || {}).forEach((entry) => {
           overallLoggedSets += countLoggedSets(entry)
         })
       })
@@ -1359,11 +1413,11 @@ function TrackerApp({
       overallCompletedSessions,
       overallLoggedSets,
     }
-  }, [history, maxTrackedWeek, week, workoutTemplates, workoutOverrides])
+  }, [history, trackedWeekMondayDates, weekMonday, workoutTemplates, workoutOverrides])
 
   const readinessSummary = useMemo(
-    () => getReadinessSummary(week, history, metrics, workoutTemplates, workoutOverrides),
-    [history, metrics, week, workoutTemplates, workoutOverrides],
+    () => getReadinessSummary(weekMonday, history, metrics, workoutTemplates, workoutOverrides),
+    [history, metrics, weekMonday, workoutTemplates, workoutOverrides],
   )
 
   const libraryExercises = useMemo(() => {
@@ -1395,7 +1449,7 @@ function TrackerApp({
   const addExerciseForCurrentWeek = (item: FreeEntryExercise) => {
     if (workout.exercises.some((exercise) => exercise.name === item.name)) return
 
-    setWorkoutOverrides((previous) => setWorkoutOverrideForDay(previous, week, day, {
+    setWorkoutOverrides((previous) => setWorkoutOverrideForDay(previous, weekMonday, day, {
       ...workout,
       exercises: [...workout.exercises, { name: item.name, sets: item.sets, reps: item.reps, tip: item.tip }],
     }))
@@ -1417,7 +1471,7 @@ function TrackerApp({
       return
     }
 
-    setWorkoutOverrides((previous) => setWorkoutOverrideForDay(previous, week, day, {
+    setWorkoutOverrides((previous) => setWorkoutOverrideForDay(previous, weekMonday, day, {
       ...workout,
       exercises: [...workout.exercises, { name, sets, reps }],
     }))
@@ -1432,7 +1486,7 @@ function TrackerApp({
       return
     }
 
-    setWorkoutOverrides((previous) => setWorkoutOverrideForDay(previous, week, day, {
+    setWorkoutOverrides((previous) => setWorkoutOverrideForDay(previous, weekMonday, day, {
       ...workout,
       exercises: workout.exercises.filter((exercise) => exercise.name !== exerciseName),
     }))
@@ -1451,7 +1505,7 @@ function TrackerApp({
     const exercise = workout.exercises.find((item) => item.name === exerciseName)
     if (!exercise) return
 
-    const targetWorkout = getWorkoutForWeekDay(week, toDay, workoutTemplates, workoutOverrides, history)
+    const targetWorkout = getWorkoutForWeekDay(weekMonday, toDay, workoutTemplates, workoutOverrides, history)
     if (targetWorkout.exercises.some((item) => item.name === exerciseName)) {
       setStatus(`${exerciseName} is already on ${toDay}.`)
       return
@@ -1468,8 +1522,8 @@ function TrackerApp({
       }
 
       return setWorkoutOverrideForDay(
-        setWorkoutOverrideForDay(previous, week, day, updatedSource),
-        week,
+        setWorkoutOverrideForDay(previous, weekMonday, day, updatedSource),
+        weekMonday,
         toDay,
         updatedTarget,
       )
@@ -1493,7 +1547,7 @@ function TrackerApp({
       return
     }
 
-    setWorkoutOverrides((previous) => setWorkoutOverrideForDay(previous, week, day, {
+    setWorkoutOverrides((previous) => setWorkoutOverrideForDay(previous, weekMonday, day, {
       ...workout,
       exercises: workout.exercises.map((exercise) => {
         if (exercise.name !== exerciseName) return exercise
@@ -1512,10 +1566,10 @@ function TrackerApp({
     const toDay = daySwapDraft.toDay
     if (fromDay === toDay) return
 
-    const sourceWorkout = getWorkoutForWeekDay(week, fromDay, workoutTemplates, workoutOverrides, history)
-    const targetWorkout = getWorkoutForWeekDay(week, toDay, workoutTemplates, workoutOverrides, history)
-    const sourceEntries = history[formatWorkoutKey(week, fromDay)] || {}
-    const targetEntries = history[formatWorkoutKey(week, toDay)] || {}
+    const sourceWorkout = getWorkoutForWeekDay(weekMonday, fromDay, workoutTemplates, workoutOverrides, history)
+    const targetWorkout = getWorkoutForWeekDay(weekMonday, toDay, workoutTemplates, workoutOverrides, history)
+    const sourceEntries = history[formatWorkoutKey(weekMonday, fromDay)] || {}
+    const targetEntries = history[formatWorkoutKey(weekMonday, toDay)] || {}
     const sourceHasLoggedData = Object.values(sourceEntries).some(hasExerciseContent)
     const targetHasWorkout = targetWorkout.exercises.length > 0 || Object.values(targetEntries).some(hasExerciseContent)
     const mergedTargetExercises = [
@@ -1524,7 +1578,7 @@ function TrackerApp({
     ]
 
     setWorkoutOverrides((previous) => {
-      const next = setWorkoutOverrideForDay(previous, week, toDay, {
+      const next = setWorkoutOverrideForDay(previous, weekMonday, toDay, {
         ...targetWorkout,
         title: targetHasWorkout ? `${targetWorkout.title} + ${sourceWorkout.title}` : sourceWorkout.title,
         duration: targetWorkout.duration || sourceWorkout.duration,
@@ -1540,7 +1594,7 @@ function TrackerApp({
         return next
       }
 
-      return setWorkoutOverrideForDay(next, week, fromDay, createRestOverride(fromDay, `${sourceWorkout.title} moved to ${toDay}.`))
+      return setWorkoutOverrideForDay(next, weekMonday, fromDay, createRestOverride(fromDay, `${sourceWorkout.title} moved to ${toDay}.`))
     })
 
     setDay(toDay)
@@ -1567,7 +1621,7 @@ function TrackerApp({
   }, [day, workout, workoutEntries])
 
   const handleExport = () => {
-    const payload = buildPayload(week, day, history, weeklyMetrics, workoutTemplates, workoutOverrides, goal, programCompletedAt, weekStartedAt)
+    const payload = buildPayload(weekMonday, day, history, weeklyMetrics, workoutTemplates, workoutOverrides, goal, programCompletedAt)
     downloadJson(formatExportName(), payload)
     setStatus('Backup exported')
   }
@@ -1582,7 +1636,7 @@ function TrackerApp({
       const text = await file.text()
       const parsed = JSON.parse(text)
       const migrated = migratePersistedData(parsed)
-      setWeek(migrated.week)
+      setWeekMonday(migrated.weekStartedAt)
       setDay(migrated.day)
       setHistory(migrated.history)
       setWeeklyMetrics(migrated.weeklyMetrics)
@@ -1590,7 +1644,6 @@ function TrackerApp({
       setWorkoutOverrides(migrated.workoutOverrides ?? {})
       setGoal((migrated.goal as GoalFilter | undefined) ?? 'All')
       setProgramCompletedAt(migrated.programCompletedAt)
-      setWeekStartedAt(migrated.weekStartedAt)
       setStatus('Backup imported successfully')
     } catch {
       setStatus('Import failed. Please choose a valid backup JSON file.')
@@ -2071,9 +2124,9 @@ function TrackerApp({
       {activeTab === 'History' && (
         <section className="stack">
           {allWeeksSummary.map((row) => (
-            <div key={row.week} className="card subtle">
+            <div key={row.weekMonday} className="card subtle">
               <div className="badge-row wrap">
-                <span className="badge">Week {row.week}</span>
+                <span className="badge">{formatWeekLabel(row.weekMonday)}</span>
               </div>
               <div className="summary-grid top-gap">
                 <div><span className="muted">Main sessions:</span> {row.sessionsDone}/3</div>
@@ -2104,10 +2157,10 @@ function TrackerApp({
             <div className="analytics-list">
               <div><span className="muted">Readiness:</span> {readinessSummary.status}. {readinessSummary.guidance}</div>
               <div><span className="muted">Exercise completion:</span> {progressAnalytics.weeklyCompletedExercises}/{progressAnalytics.weeklyPlannedExercises || 0} planned this week</div>
-              <div><span className="muted">Sessions completed:</span> {allWeeksSummary.map((row) => `W${row.week}: ${row.sessionsDone}/3`).join(' • ')}</div>
-              <div><span className="muted">Weight entries:</span> {allWeeksSummary.filter((row) => row.weight).map((row) => `W${row.week}: ${row.weight}kg`).join(' • ') || 'No optional entries yet'}</div>
-              <div><span className="muted">Waist entries:</span> {allWeeksSummary.filter((row) => row.waist).map((row) => `W${row.week}: ${row.waist}cm`).join(' • ') || 'No optional entries yet'}</div>
-              <div><span className="muted">Pain entries:</span> {allWeeksSummary.filter((row) => row.hipPain || row.kneePain).map((row) => `W${row.week}: hip ${row.hipPain || '-'} / knee ${row.kneePain || '-'}`).join(' • ') || 'No optional entries yet'}</div>
+              <div><span className="muted">Sessions completed:</span> {allWeeksSummary.map((row) => `${formatWeekLabel(row.weekMonday)}: ${row.sessionsDone}/3`).join(' • ')}</div>
+              <div><span className="muted">Weight entries:</span> {allWeeksSummary.filter((row) => row.weight).map((row) => `${formatWeekLabel(row.weekMonday)}: ${row.weight}kg`).join(' • ') || 'No optional entries yet'}</div>
+              <div><span className="muted">Waist entries:</span> {allWeeksSummary.filter((row) => row.waist).map((row) => `${formatWeekLabel(row.weekMonday)}: ${row.waist}cm`).join(' • ') || 'No optional entries yet'}</div>
+              <div><span className="muted">Pain entries:</span> {allWeeksSummary.filter((row) => row.hipPain || row.kneePain).map((row) => `${formatWeekLabel(row.weekMonday)}: hip ${row.hipPain || '-'} / knee ${row.kneePain || '-'}`).join(' • ') || 'No optional entries yet'}</div>
             </div>
           </div>
         </section>
