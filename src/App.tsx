@@ -10,48 +10,65 @@ import {
   signOut,
 } from 'firebase/auth'
 import {
-  doc,
-  getDoc,
-  serverTimestamp,
-  setDoc,
-} from 'firebase/firestore'
-import {
   auth,
-  db,
   firebaseConfigError,
   firebaseConfigReady,
   googleProvider,
 } from './firebase'
 import ExerciseGallery from './components/ExerciseGallery'
 import {
-  EXERCISE_ALTERNATIVES,
   FREE_ENTRY_EXERCISES,
   NO_PRIMARY_INPUT_EXERCISES,
   baseWorkoutTemplates,
   getExerciseInputConfig,
-  uniqueExercisesByName,
 } from './workoutData'
+import {
+  countLoggedSets,
+  getInitialSetEntries,
+  hasExerciseContent,
+  isExerciseComplete,
+} from './entries'
+import {
+  DAY_ORDER,
+  STORAGE_KEY,
+  buildPayload,
+  defaultMetrics,
+  describeData,
+  formatWeekLabel,
+  formatWorkoutKey,
+  getDefaultWorkoutDay,
+  getTrackedWeekMondayDates,
+  getWeekStartISO,
+  isRecognisedBackup,
+  migratePersistedData,
+  parseWorkoutKey,
+  type GoalFilter,
+} from './persistence'
+import {
+  findExerciseDefinition,
+  getExerciseCategory,
+  getExerciseRecommendation,
+  getSwapOptionsForExercise,
+  hasEasySignal,
+  hasHardSignal,
+  hasPainSignal,
+} from './recommendations'
+import { clearSyncBase, getFingerprint } from './sync'
+import { useCloudSync } from './useCloudSync'
 import type {
   CustomExerciseDraft,
   DaySwapDraft,
   Exercise,
   ExerciseDifficulty,
   ExerciseEntry,
-  ExerciseRecommendation,
   FreeEntryExercise,
-  Goal,
-  LegacyData,
   Metrics,
-  PersistedDataV3,
   PersistedDataV4,
   PreviewDevice,
-  SetEntry,
   WorkoutDay,
 } from './types'
 
-const STORAGE_KEY = 'hipsafe-fitness-tracker-v2'
 const EXPORT_PREFIX = 'hipsafe-fitness-backup'
-const DAY_ORDER = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const
 const MAIN_DAYS = ['Tue', 'Wed', 'Thu']
 const TABS = ['Workout', 'Exercise Library', 'Weekly Review', 'History', 'Progress'] as const
 const TAB_ICONS: Record<(typeof TABS)[number], string> = {
@@ -61,25 +78,12 @@ const TAB_ICONS: Record<(typeof TABS)[number], string> = {
   History: '🕘',
   Progress: '📈',
 }
-const REMOTE_DOC_ID = 'primary'
 const DIFFICULTY_OPTIONS: ExerciseDifficulty[] = ['', 'Easy', 'OK', 'Hard', 'Pain']
 const PREVIEW_DEVICES: PreviewDevice[] = [
   { id: 'desktop', label: 'Desktop', width: 1440, height: 1024 },
   { id: 'tablet', label: 'Tablet', width: 834, height: 1112 },
   { id: 'mobile', label: 'Mobile', width: 390, height: 844 },
 ]
-
-const DEFAULT_DAY_BY_WEEKDAY: Record<number, string> = {
-  0: 'Sun',
-  1: 'Mon',
-  2: 'Tue',
-  3: 'Wed',
-  4: 'Thu',
-  5: 'Fri',
-  6: 'Sat',
-}
-
-type GoalFilter = 'All' | Goal
 
 const GOAL_OPTIONS: GoalFilter[] = ['All', 'Cut', 'Bulk', 'Maintain']
 
@@ -88,42 +92,6 @@ const GOAL_HINTS: Record<GoalFilter, string> = {
   Maintain: 'Keep loads steady and focus on clean, comfortable reps.',
   Cut: 'Shorter rests, add the Cut-tagged conditioning finishers to your days.',
   Bulk: 'Small load increases on main lifts, add the Bulk-tagged accessories.',
-}
-
-
-
-const defaultMetrics: Metrics = {
-  weight: '83',
-  waist: '',
-  sleep: '6.5',
-  steps: '',
-  notes: '',
-  hipPain: '',
-  kneePain: '',
-}
-
-function getInitialSetEntries(count: number): SetEntry[] {
-  return Array.from({ length: count }, () => ({ weight: '', reps: '' }))
-}
-
-function hasExerciseContent(entry: ExerciseEntry) {
-  return entry.done || entry.notes.trim().length > 0 || countLoggedSets(entry) > 0
-}
-
-function isSetLogged(set: SetEntry, exerciseName?: string) {
-  const hasPrimaryRequirement = exerciseName ? Boolean(getExerciseInputConfig(exerciseName).primaryLabel) : false
-  const hasWeight = set.weight.trim().length > 0
-  const hasReps = set.reps.trim().length > 0
-
-  return hasPrimaryRequirement ? hasWeight && hasReps : hasWeight || hasReps
-}
-
-function countLoggedSets(entry: ExerciseEntry, exerciseName?: string) {
-  return entry.setsData.filter((set) => isSetLogged(set, exerciseName)).length
-}
-
-function isExerciseComplete(entry: ExerciseEntry, plannedSetCount: number, exerciseName?: string) {
-  return entry.done || countLoggedSets(entry, exerciseName) >= Math.max(1, plannedSetCount)
 }
 
 function getDefaultExpandedState(_entry: ExerciseEntry) {
@@ -139,30 +107,6 @@ function readSessionExpanded(): Record<string, boolean> {
   } catch {
     return {}
   }
-}
-
-function getDefaultWorkoutDay() {
-  return DEFAULT_DAY_BY_WEEKDAY[new Date().getDay()] ?? 'Tue'
-}
-
-function parseWorkoutKey(workoutKey: string) {
-  const match = workoutKey.match(/^week-(\d{4}-\d{2}-\d{2})-(.+)$/)
-  if (!match) return null
-  const dayIndex = DAY_ORDER.indexOf(match[2] as (typeof DAY_ORDER)[number])
-  if (dayIndex < 0) return null
-  return { weekMonday: match[1], day: match[2], sortKey: `${match[1]}-${dayIndex}` }
-}
-
-function parseLegacyWorkoutKey(workoutKey: string) {
-  const match = workoutKey.match(/^week-(\d+)-(.+)$/)
-  if (!match) return null
-  const parsedWeek = Number.parseInt(match[1], 10)
-  if (Number.isNaN(parsedWeek)) return null
-  return { week: parsedWeek, day: match[2] }
-}
-
-function formatWorkoutKey(weekMonday: string, day: string) {
-  return `week-${weekMonday}-${day}`
 }
 
 function createLoggedExerciseFromEntry(name: string, entry: ExerciseEntry): Exercise {
@@ -216,17 +160,6 @@ function setWorkoutOverrideForDay(
   }
 }
 
-function findExerciseDefinition(exerciseName: string): Exercise | null {
-  for (const template of Object.values(baseWorkoutTemplates)) {
-    const match = [...template.exercises, ...(template.warmup ?? []), ...(template.cooldown ?? [])]
-      .find((exercise) => exercise.name === exerciseName)
-    if (match) return { ...match }
-  }
-
-  const freeEntry = FREE_ENTRY_EXERCISES.find((exercise) => exercise.name === exerciseName)
-  return freeEntry ? { name: freeEntry.name, sets: freeEntry.sets, reps: freeEntry.reps, tip: freeEntry.tip } : null
-}
-
 function createRestOverride(day: string, note: string): WorkoutDay {
   return {
     ...(baseWorkoutTemplates[day] ?? { title: 'Rest', duration: '', exercises: [] }),
@@ -256,133 +189,6 @@ function findPreviousExerciseEntry(
     .sort((a, b) => (b.parsed.sortKey > a.parsed.sortKey ? 1 : -1))
 
   return entries[0]?.entry ?? null
-}
-
-function hasPainSignal(entry: ExerciseEntry) {
-  return entry.difficulty === 'Pain' || /\b(pain|ache|sore|hip|knee|sharp|flare|pinch|limp|irritated|worse)\b/i.test(entry.notes)
-}
-
-function hasEasySignal(entry: ExerciseEntry) {
-  return entry.difficulty === 'Easy' || /\b(easy|fine|comfortable|strong|smooth|no pain|pain free)\b/i.test(entry.notes)
-}
-
-function hasHardSignal(entry: ExerciseEntry) {
-  return entry.difficulty === 'Hard' || /\b(hard|heavy|tough|failed|struggle|form|grind|fatigue)\b/i.test(entry.notes)
-}
-
-function getExerciseCategory(exerciseName: string): FreeEntryExercise['category'] {
-  const match = FREE_ENTRY_EXERCISES.find((exercise) => exercise.name === exerciseName)
-  if (match) return match.category
-  if (/Rowing|Incline Walk/i.test(exerciseName)) return 'Cardio'
-  if (/Crunch|Bug|Plank|Rollout|Knee Raise/i.test(exerciseName)) return 'Core'
-  if (/Stretch|Foam|Pigeon|90\/90/i.test(exerciseName)) return 'Mobility'
-  if (/Press.*Leg|Leg Press|Squat|Lunge|Deadlift|Hamstring|Calf|Glute|Hip Thrust|Hip Abductor/i.test(exerciseName)) return 'Legs'
-  return 'Strength'
-}
-
-function getExerciseAlternatives(exerciseName: string) {
-  const explicit = EXERCISE_ALTERNATIVES[exerciseName] ?? []
-  if (explicit.length > 0) return explicit.filter((name) => name !== exerciseName)
-
-  const category = getExerciseCategory(exerciseName)
-  return FREE_ENTRY_EXERCISES
-    .filter((exercise) => exercise.category === category && exercise.name !== exerciseName)
-    .slice(0, 3)
-    .map((exercise) => exercise.name)
-}
-
-function getActionableExerciseAlternatives(exerciseName: string, existingExerciseNames: string[]) {
-  const existingNames = new Set(existingExerciseNames)
-  const category = getExerciseCategory(exerciseName)
-  const candidates = uniqueExercisesByName([
-    ...getExerciseAlternatives(exerciseName)
-      .map((name) => FREE_ENTRY_EXERCISES.find((exercise) => exercise.name === name))
-      .filter((exercise): exercise is FreeEntryExercise => Boolean(exercise)),
-    ...FREE_ENTRY_EXERCISES.filter((exercise) => exercise.category === category),
-    ...FREE_ENTRY_EXERCISES.filter((exercise) => exercise.category !== category),
-  ])
-
-  return candidates
-    .filter((exercise) => exercise.name !== exerciseName)
-    .filter((exercise) => !existingNames.has(exercise.name))
-    .filter((exercise) => Boolean(findExerciseDefinition(exercise.name)))
-    .slice(0, 4)
-    .map((exercise) => exercise.name)
-}
-
-function getSwapOptionsForExercise(exercise: Exercise, existingExerciseNames: string[]) {
-  const originalName = exercise.swappedFrom ?? exercise.name
-  const restoreOption = exercise.swappedFrom && !existingExerciseNames.includes(exercise.swappedFrom)
-    ? [exercise.swappedFrom]
-    : []
-
-  const comparableOptions = getActionableExerciseAlternatives(originalName, existingExerciseNames)
-    .filter((name) => name !== exercise.name)
-
-  return Array.from(new Set([...restoreOption, ...comparableOptions])).slice(0, 5)
-}
-
-function getExerciseRecommendation(
-  exercise: Exercise,
-  currentEntry: ExerciseEntry,
-  previousEntry: ExerciseEntry | null,
-): ExerciseRecommendation {
-  const alternatives = getExerciseAlternatives(exercise.name)
-
-  if (!previousEntry) {
-    return {
-      label: 'Start conservative',
-      detail: 'No previous log found. Use a load or pace you can complete cleanly.',
-      tone: 'hold',
-      alternatives,
-    }
-  }
-
-  if (hasPainSignal(previousEntry)) {
-    return {
-      label: 'Reduce or swap',
-      detail: 'Last note suggests pain or irritation. Reduce load/range or choose a gentler alternative.',
-      tone: 'reduce',
-      alternatives,
-    }
-  }
-
-  const previousComplete = isExerciseComplete(previousEntry, exercise.sets, exercise.name)
-  if (!previousComplete || hasHardSignal(previousEntry)) {
-    return {
-      label: 'Repeat last effort',
-      detail: 'Last session was hard or incomplete. Keep the same target before progressing.',
-      tone: 'hold',
-      alternatives,
-    }
-  }
-
-  if (hasEasySignal(previousEntry)) {
-    return {
-      label: 'Small progression',
-      detail: getExerciseInputConfig(exercise.name).primaryLabel
-        ? 'Add a small load increase or keep the load and add 1 rep per set.'
-        : 'Add a little time, range, or control if it still feels clean.',
-      tone: 'progress',
-      alternatives,
-    }
-  }
-
-  if (hasExerciseContent(currentEntry)) {
-    return {
-      label: 'Log and compare',
-      detail: 'Use the current notes to decide whether to progress next time.',
-      tone: 'hold',
-      alternatives,
-    }
-  }
-
-  return {
-    label: 'Autofill available',
-    detail: 'Use the last completed values, then adjust based on today’s warm-up.',
-    tone: 'hold',
-    alternatives,
-  }
 }
 
 function getDefaultRestSeconds(exerciseName: string) {
@@ -475,150 +281,6 @@ function shouldPreferRedirectSignIn() {
   return mobileUserAgent || narrowViewport
 }
 
-function getWeekStartISO(date: Date) {
-  const copy = new Date(date)
-  const daysSinceMonday = (copy.getDay() + 6) % 7
-  copy.setDate(copy.getDate() - daysSinceMonday)
-  copy.setHours(0, 0, 0, 0)
-  const year = copy.getFullYear()
-  const month = String(copy.getMonth() + 1).padStart(2, '0')
-  const dayOfMonth = String(copy.getDate()).padStart(2, '0')
-  return `${year}-${month}-${dayOfMonth}`
-}
-
-function weekMondayForNumber(weekNumber: number, storedWeek: number, storedWeekStartISO: string): string {
-  const storedDate = new Date(`${storedWeekStartISO}T00:00:00`)
-  const diffMs = (weekNumber - storedWeek) * 7 * 24 * 60 * 60 * 1000
-  return getWeekStartISO(new Date(storedDate.getTime() + diffMs))
-}
-
-function formatWeekLabel(isoDate: string) {
-  const date = new Date(`${isoDate}T00:00:00`)
-  return `w/c ${date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`
-}
-
-function getTrackedWeekMondayDates(
-  currentWeekMonday: string,
-  history: Record<string, Record<string, ExerciseEntry>>,
-  weeklyMetrics: Record<string, Metrics>,
-): string[] {
-  const dates = new Set<string>([currentWeekMonday])
-  Object.keys(history).forEach((key) => {
-    const parsed = parseWorkoutKey(key)
-    if (parsed) dates.add(parsed.weekMonday)
-  })
-  Object.keys(weeklyMetrics).forEach((key) => {
-    if (/^\d{4}-\d{2}-\d{2}$/.test(key)) dates.add(key)
-  })
-  return Array.from(dates).sort()
-}
-
-function migratePersistedData(raw: unknown): PersistedDataV4 {
-  const currentWeekStart = getWeekStartISO(new Date())
-
-  const fallback: PersistedDataV4 = {
-    version: 4,
-    weekStartedAt: currentWeekStart,
-    day: getDefaultWorkoutDay(),
-    history: {},
-    weeklyMetrics: { [currentWeekStart]: { ...defaultMetrics } },
-    workoutTemplates: baseWorkoutTemplates,
-    workoutOverrides: {},
-    goal: undefined,
-  }
-
-  if (!raw || typeof raw !== 'object') return fallback
-
-  type RawData = {
-    version?: number
-    week?: number
-    weekStartedAt?: string
-    day?: string
-    history?: Record<string, Record<string, ExerciseEntry>>
-    weeklyMetrics?: Record<string | number, Metrics>
-    workoutTemplates?: Record<string, WorkoutDay>
-    workoutOverrides?: Record<string, WorkoutDay>
-    goal?: string
-    programCompletedAt?: string
-  }
-  const data = raw as RawData
-
-  if (data.version === 4) {
-    return {
-      version: 4,
-      weekStartedAt: currentWeekStart,
-      day: typeof data.day === 'string' && DAY_ORDER.includes(data.day as (typeof DAY_ORDER)[number])
-        ? data.day
-        : getDefaultWorkoutDay(),
-      history: typeof data.history === 'object' && data.history ? data.history as Record<string, Record<string, ExerciseEntry>> : {},
-      weeklyMetrics: typeof data.weeklyMetrics === 'object' && data.weeklyMetrics ? data.weeklyMetrics as Record<string, Metrics> : { [currentWeekStart]: { ...defaultMetrics } },
-      workoutTemplates: baseWorkoutTemplates,
-      workoutOverrides: typeof data.workoutOverrides === 'object' && data.workoutOverrides ? data.workoutOverrides as Record<string, WorkoutDay> : {},
-      goal: (data.goal && (['Maintain', 'Cut', 'Bulk'] as string[]).includes(data.goal)) ? data.goal as Goal : undefined,
-      programCompletedAt: typeof data.programCompletedAt === 'string' ? data.programCompletedAt : undefined,
-    }
-  }
-
-  // v2 / v3 — remap integer-keyed history, weeklyMetrics, workoutOverrides to ISO date keys
-  const rawHistory = typeof data.history === 'object' && data.history ? data.history as Record<string, Record<string, ExerciseEntry>> : {}
-  const rawMetrics = typeof data.weeklyMetrics === 'object' && data.weeklyMetrics ? data.weeklyMetrics as Record<string | number, Metrics> : {}
-  const rawOverrides = typeof data.workoutOverrides === 'object' && data.workoutOverrides ? data.workoutOverrides as Record<string, WorkoutDay> : {}
-
-  const storedWeek = typeof data.week === 'number' ? Math.max(1, data.week) : 1
-  const storedWeekStartISO = typeof data.weekStartedAt === 'string' ? data.weekStartedAt : currentWeekStart
-
-  const remapKey = (key: string) => {
-    const legacy = parseLegacyWorkoutKey(key)
-    if (!legacy) return key
-    return formatWorkoutKey(weekMondayForNumber(legacy.week, storedWeek, storedWeekStartISO), legacy.day)
-  }
-
-  const history: Record<string, Record<string, ExerciseEntry>> = {}
-  Object.entries(rawHistory).forEach(([key, value]) => { history[remapKey(key)] = value })
-
-  const weeklyMetrics: Record<string, Metrics> = {}
-  Object.entries(rawMetrics).forEach(([key, value]) => {
-    const n = Number.parseInt(key, 10)
-    const mappedKey = Number.isNaN(n) ? key : weekMondayForNumber(n, storedWeek, storedWeekStartISO)
-    weeklyMetrics[mappedKey] = value
-  })
-
-  const workoutOverrides: Record<string, WorkoutDay> = {}
-  Object.entries(rawOverrides).forEach(([key, value]) => { workoutOverrides[remapKey(key)] = value })
-
-  const hasLoggedHistory = Object.values(history).some((session) => Object.keys(session ?? {}).length > 0)
-
-  return {
-    version: 4,
-    weekStartedAt: currentWeekStart,
-    day: typeof data.day === 'string' && DAY_ORDER.includes(data.day as (typeof DAY_ORDER)[number])
-      ? data.day
-      : getDefaultWorkoutDay(),
-    history,
-    weeklyMetrics,
-    workoutTemplates: baseWorkoutTemplates,
-    workoutOverrides,
-    goal: (data.goal && (['Maintain', 'Cut', 'Bulk'] as string[]).includes(data.goal)) ? data.goal as Goal : undefined,
-    programCompletedAt: typeof data.programCompletedAt === 'string'
-      ? data.programCompletedAt
-      : hasLoggedHistory ? new Date().toISOString() : undefined,
-  }
-}
-
-function buildPayload(
-  weekMonday: string,
-  day: string,
-  history: Record<string, Record<string, ExerciseEntry>>,
-  weeklyMetrics: Record<string, Metrics>,
-  workoutTemplates: Record<string, WorkoutDay>,
-  workoutOverrides: Record<string, WorkoutDay>,
-  goal: GoalFilter,
-  programCompletedAt: string | undefined,
-): PersistedDataV4 {
-  const storedGoal = goal !== 'All' ? goal as Goal : undefined
-  return { version: 4, weekStartedAt: weekMonday, day, history, weeklyMetrics, workoutTemplates, workoutOverrides, goal: storedGoal, programCompletedAt }
-}
-
 function downloadJson(filename: string, data: unknown) {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
@@ -634,8 +296,30 @@ function formatExportName() {
   return `${EXPORT_PREFIX}-${iso}.json`
 }
 
-function getRemoteDocRef(user: User) {
-  return doc(db, 'users', user.uid, 'trackerData', REMOTE_DOC_ID)
+const UNREADABLE_KEY = `${STORAGE_KEY}-unreadable`
+
+/** Reads saved data before the first render, so an empty state is never autosaved over it. */
+function loadDeviceData(): { data: PersistedDataV4; status: string; justCompleted: boolean } {
+  const stored = localStorage.getItem(STORAGE_KEY)
+  if (!stored) {
+    // The sync record describes data that is gone; keeping it could upload an empty copy.
+    clearSyncBase()
+    return { data: migratePersistedData(null), status: 'Autosave ready', justCompleted: false }
+  }
+
+  try {
+    const parsed = JSON.parse(stored)
+    const data = migratePersistedData(parsed)
+    return {
+      data,
+      status: 'Saved local data loaded',
+      justCompleted: Boolean(data.programCompletedAt && !parsed?.programCompletedAt),
+    }
+  } catch {
+    clearSyncBase()
+    try { localStorage.setItem(UNREADABLE_KEY, stored) } catch {}
+    return { data: migratePersistedData(null), status: 'Saved local data could not be read. Starting fresh.', justCompleted: false }
+  }
 }
 
 function SimpleRoutineCard({
@@ -1028,42 +712,37 @@ function TrackerApp({
   embedded: boolean
   device: string | null
 }) {
-  const loadedRef = useRef(false)
-  const remoteReadyRef = useRef(false)
+  const [initial] = useState(loadDeviceData)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
-  const syncTimerRef = useRef<number | null>(null)
 
   const [activeTab, setActiveTab] = useState<(typeof TABS)[number]>('Workout')
   const [libraryCategory, setLibraryCategory] = useState<'All' | FreeEntryExercise['category']>('All')
 
   const [libraryGoal, setLibraryGoal] = useState<'All' | 'Cut' | 'Bulk'>('All')
-  const [goal, setGoal] = useState<GoalFilter>('All')
-  const [programCompletedAt, setProgramCompletedAt] = useState<string | undefined>(undefined)
-  const [showCompletionBanner, setShowCompletionBanner] = useState(false)
+  const [goal, setGoal] = useState<GoalFilter>(initial.data.goal ?? 'All')
+  const [programCompletedAt, setProgramCompletedAt] = useState(initial.data.programCompletedAt)
+  const [showCompletionBanner, setShowCompletionBanner] = useState(initial.justCompleted)
   const [showAddExercise, setShowAddExercise] = useState(false)
   const [addFilter, setAddFilter] = useState<'All' | FreeEntryExercise['category']>('All')
   const [customExerciseDraft, setCustomExerciseDraft] = useState<CustomExerciseDraft>({ name: '', sets: '3', reps: '' })
   const [daySwapDraft, setDaySwapDraft] = useState<DaySwapDraft>({ fromDay: 'Thu', toDay: 'Fri' })
   const [showAdminMenu, setShowAdminMenu] = useState(false)
   const [showBackToTop, setShowBackToTop] = useState(false)
-  const [weekMonday, setWeekMonday] = useState<string>(getWeekStartISO(new Date()))
+  const [weekMonday, setWeekMonday] = useState(initial.data.weekStartedAt)
   const [day, setDay] = useState(getDefaultWorkoutDay)
-  const [history, setHistory] = useState<Record<string, Record<string, ExerciseEntry>>>({})
+  const [history, setHistory] = useState(initial.data.history)
   const [expandedExercises, setExpandedExercises] = useState<Record<string, boolean>>(readSessionExpanded)
   const [expandedSupportSections, setExpandedSupportSections] = useState<Record<string, boolean>>({
     warmup: true,
     cooldown: false,
   })
-  const [weeklyMetrics, setWeeklyMetrics] = useState<Record<string, Metrics>>(() => ({ [getWeekStartISO(new Date())]: { ...defaultMetrics } }))
-  const [workoutTemplates, setWorkoutTemplates] = useState<Record<string, WorkoutDay>>(baseWorkoutTemplates)
-  const [workoutOverrides, setWorkoutOverrides] = useState<Record<string, WorkoutDay>>({})
-  const [status, setStatus] = useState('Autosave ready')
-  const [syncStatus, setSyncStatus] = useState(
-    firebaseConfigReady ? 'Remote sync not connected' : 'Firebase config missing',
-  )
+  const [weeklyMetrics, setWeeklyMetrics] = useState(initial.data.weeklyMetrics)
+  const [workoutTemplates, setWorkoutTemplates] = useState(initial.data.workoutTemplates)
+  const [workoutOverrides, setWorkoutOverrides] = useState(initial.data.workoutOverrides)
+  const [saveFailed, setSaveFailed] = useState(false)
+  const [status, setStatus] = useState(initial.status)
   const [user, setUser] = useState<User | null>(null)
   const [authLoading, setAuthLoading] = useState(firebaseConfigReady)
-  const [remoteSyncEnabled, setRemoteSyncEnabled] = useState(false)
   const [authDebug, setAuthDebug] = useState({
     persistence: 'pending',
     redirect: 'idle',
@@ -1072,43 +751,77 @@ function TrackerApp({
     lastError: 'none',
   })
 
-  useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY)
-    if (!stored) {
-      loadedRef.current = true
-      return
-    }
+  const deviceData = useMemo(
+    () => buildPayload(weekMonday, day, history, weeklyMetrics, workoutTemplates, workoutOverrides, goal, programCompletedAt),
+    [weekMonday, day, history, weeklyMetrics, workoutTemplates, workoutOverrides, goal, programCompletedAt],
+  )
 
+  const saveToDevice = (data: PersistedDataV4) => {
     try {
-      const parsed = JSON.parse(stored)
-      const hadCompletionStamp = Boolean(
-        parsed && typeof parsed === 'object' && (parsed as { programCompletedAt?: unknown }).programCompletedAt,
-      )
-      const migrated = migratePersistedData(parsed)
-      setWeekMonday(migrated.weekStartedAt)
-      setHistory(migrated.history)
-      setWeeklyMetrics(migrated.weeklyMetrics)
-      setWorkoutTemplates(migrated.workoutTemplates)
-      setWorkoutOverrides(migrated.workoutOverrides ?? {})
-      setGoal((migrated.goal as GoalFilter | undefined) ?? 'All')
-      setProgramCompletedAt(migrated.programCompletedAt)
-      if (!hadCompletionStamp && migrated.programCompletedAt) {
-        setShowCompletionBanner(true)
-      }
-      setStatus('Saved local data loaded')
-    } catch {
-      setStatus('Saved local data could not be read. Starting fresh.')
-    } finally {
-      loadedRef.current = true
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+      setSaveFailed(false)
+      setStatus(`Local autosaved ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`)
+    } catch (error) {
+      console.error(error)
+      setSaveFailed(true)
+      setStatus('Could not save on this device')
     }
-  }, [])
+  }
+
+  const applyData = (data: PersistedDataV4) => {
+    saveToDevice(data)
+    setWeekMonday(data.weekStartedAt)
+    setHistory(data.history)
+    setWeeklyMetrics(data.weeklyMetrics)
+    setWorkoutTemplates(data.workoutTemplates)
+    setWorkoutOverrides(data.workoutOverrides)
+    setGoal(data.goal ?? 'All')
+    setProgramCompletedAt(data.programCompletedAt)
+  }
+
+  const { syncStatus, setSyncStatus, syncProblem, conflictCloud, resolveConflict, replacedCopies } = useCloudSync(
+    user,
+    deviceData,
+    applyData,
+    firebaseConfigReady ? 'Remote sync not connected' : 'Firebase config missing',
+  )
 
   useEffect(() => {
-    if (!loadedRef.current) return
-    const payload = buildPayload(weekMonday, day, history, weeklyMetrics, workoutTemplates, workoutOverrides, goal, programCompletedAt)
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload))
-    setStatus(`Local autosaved ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`)
-  }, [weekMonday, day, history, weeklyMetrics, workoutTemplates, workoutOverrides, goal, programCompletedAt])
+    saveToDevice(deviceData)
+  }, [deviceData])
+
+  // Pick up changes saved by another tab, so this one can't write older data back.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== STORAGE_KEY || !event.newValue) return
+      try {
+        const saved = migratePersistedData(JSON.parse(event.newValue))
+        if (getFingerprint(saved) !== getFingerprint(deviceData)) applyData(saved)
+      } catch (error) {
+        console.error(error)
+      }
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [deviceData])
+
+  // Move to the new week if the app stays open past Sunday night.
+  useEffect(() => {
+    const checkWeek = () => {
+      const currentWeek = getWeekStartISO(new Date())
+      if (currentWeek === weekMonday) return
+      setWeekMonday(currentWeek)
+      setDay(getDefaultWorkoutDay())
+    }
+    const timer = window.setInterval(checkWeek, 60_000)
+    document.addEventListener('visibilitychange', checkWeek)
+    window.addEventListener('focus', checkWeek)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', checkWeek)
+      window.removeEventListener('focus', checkWeek)
+    }
+  }, [weekMonday])
 
   useEffect(() => {
     try { sessionStorage.setItem(SESSION_EXPANDED_KEY, JSON.stringify(expandedExercises)) } catch {}
@@ -1123,7 +836,6 @@ function TrackerApp({
   useEffect(() => {
     if (!firebaseConfigReady) {
       setAuthLoading(false)
-      setRemoteSyncEnabled(false)
       setSyncStatus('Firebase config missing')
       return
     }
@@ -1175,53 +887,15 @@ function TrackerApp({
 
       if (cancelled) return
 
-      unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
+      unsubscribe = onAuthStateChanged(auth, (nextUser) => {
         setUser(nextUser)
         setAuthLoading(false)
-        remoteReadyRef.current = false
         setAuthDebug((previous) => ({
           ...previous,
           authState: nextUser ? `signed-in:${nextUser.uid.slice(0, 8)}` : 'signed-out',
         }))
 
-        if (!nextUser) {
-          setRemoteSyncEnabled(false)
-          setSyncStatus('Remote sync not connected')
-          return
-        }
-
-        setSyncStatus('Checking remote data…')
-        const payload = buildPayload(weekMonday, day, history, weeklyMetrics, workoutTemplates, workoutOverrides, goal, programCompletedAt)
-
-        try {
-          const snapshot = await getDoc(getRemoteDocRef(nextUser))
-          if (snapshot.exists()) {
-            const remoteData = migratePersistedData(snapshot.data())
-            setWeekMonday(remoteData.weekStartedAt)
-            setHistory(remoteData.history)
-            setWeeklyMetrics(remoteData.weeklyMetrics)
-            setWorkoutTemplates(remoteData.workoutTemplates)
-            setWorkoutOverrides(remoteData.workoutOverrides ?? {})
-            setGoal((remoteData.goal as GoalFilter | undefined) ?? 'All')
-            setProgramCompletedAt(remoteData.programCompletedAt)
-            setSyncStatus('Remote data loaded')
-            setStatus('Remote data is now active on this device')
-          } else {
-            await setDoc(getRemoteDocRef(nextUser), {
-              ...payload,
-              updatedAt: serverTimestamp(),
-              updatedBy: nextUser.email || nextUser.uid,
-            })
-            setSyncStatus('Remote profile created from local data')
-          }
-          setRemoteSyncEnabled(true)
-        } catch (error) {
-          console.error(error)
-          setRemoteSyncEnabled(false)
-          setSyncStatus('Remote sync failed to start. Local data is still safe on this device.')
-        } finally {
-          remoteReadyRef.current = true
-        }
+        if (!nextUser) setSyncStatus('Remote sync not connected')
       })
     }
 
@@ -1240,36 +914,6 @@ function TrackerApp({
       unsubscribe()
     }
   }, [])
-
-  useEffect(() => {
-    if (!loadedRef.current || !remoteReadyRef.current || !remoteSyncEnabled || !user || !firebaseConfigReady) return
-
-    if (syncTimerRef.current) {
-      window.clearTimeout(syncTimerRef.current)
-    }
-
-    syncTimerRef.current = window.setTimeout(async () => {
-      try {
-        const payload = buildPayload(weekMonday, day, history, weeklyMetrics, workoutTemplates, workoutOverrides, goal, programCompletedAt)
-        setSyncStatus('Syncing to Firebase…')
-        await setDoc(getRemoteDocRef(user), {
-          ...payload,
-          updatedAt: serverTimestamp(),
-          updatedBy: user.email || user.uid,
-        })
-        setSyncStatus(`Firebase synced ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`)
-      } catch (error) {
-        console.error(error)
-        setSyncStatus('Firebase sync failed. Your local device copy is still saved.')
-      }
-    }, 1200)
-
-    return () => {
-      if (syncTimerRef.current) {
-        window.clearTimeout(syncTimerRef.current)
-      }
-    }
-  }, [day, history, remoteSyncEnabled, user, weekMonday, weeklyMetrics, workoutTemplates, workoutOverrides, goal, programCompletedAt])
 
   const workoutKey = formatWorkoutKey(weekMonday, day)
   const workoutEntries = history[workoutKey] || {}
@@ -1492,6 +1136,8 @@ function TrackerApp({
   }
 
   const clearDayEntries = () => {
+    if (!window.confirm(`Delete everything logged for ${day} this week? This can't be undone.`)) return
+
     setHistory((previous) => {
       const next = { ...previous }
       delete next[workoutKey]
@@ -1628,8 +1274,7 @@ function TrackerApp({
   }, [day, workout, workoutEntries])
 
   const handleExport = () => {
-    const payload = buildPayload(weekMonday, day, history, weeklyMetrics, workoutTemplates, workoutOverrides, goal, programCompletedAt)
-    downloadJson(formatExportName(), payload)
+    downloadJson(formatExportName(), deviceData)
     setStatus('Backup exported')
   }
 
@@ -1642,16 +1287,26 @@ function TrackerApp({
     try {
       const text = await file.text()
       const parsed = JSON.parse(text)
-      const migrated = migratePersistedData(parsed)
-      setWeekMonday(migrated.weekStartedAt)
-      setHistory(migrated.history)
-      setWeeklyMetrics(migrated.weeklyMetrics)
-      setWorkoutTemplates(migrated.workoutTemplates)
-      setWorkoutOverrides(migrated.workoutOverrides ?? {})
-      setGoal((migrated.goal as GoalFilter | undefined) ?? 'All')
-      setProgramCompletedAt(migrated.programCompletedAt)
+      if (!isRecognisedBackup(parsed)) {
+        window.alert('This file isn’t a workout tracker backup. Nothing was changed.')
+        setStatus('Import failed. Please choose a valid backup JSON file.')
+        return
+      }
+
+      // Older backups don't say which week they were saved in, so use the file's date.
+      const imported = migratePersistedData(parsed, new Date(file.lastModified))
+      const confirmed = window.confirm(
+        `Replace the data in the app?\n\nNow: ${describeData(deviceData)}\nBackup: ${describeData(imported)}`,
+      )
+      if (!confirmed) {
+        setStatus('Import cancelled')
+        return
+      }
+
+      applyData(imported)
       setStatus('Backup imported successfully')
     } catch {
+      window.alert('This file couldn’t be read. Nothing was changed.')
       setStatus('Import failed. Please choose a valid backup JSON file.')
     } finally {
       event.target.value = ''
@@ -1740,6 +1395,28 @@ function TrackerApp({
         </header>
       )}
 
+      {conflictCloud && (
+        <section className="warning-banner sync-banner card" role="alert">
+          <div>
+            <strong>This device and your cloud copy are different</strong>
+            <p className="muted">This device: {describeData(deviceData)}</p>
+            <p className="muted">Cloud: {conflictCloud.data ? describeData(conflictCloud.data) : 'no saved copy for this account'}</p>
+            <p className="muted">Choose which to use. If the other copy has data, a backup stays on this device under the account menu.</p>
+          </div>
+          <div className="button-row wrap">
+            <button type="button" onClick={() => resolveConflict('device')}>Keep this device</button>
+            <button type="button" onClick={() => resolveConflict('cloud')}>Keep cloud</button>
+          </div>
+        </section>
+      )}
+
+      {(saveFailed || syncProblem) && (
+        <section className="warning-banner card" role="status">
+          <strong>{saveFailed ? 'Not saved on this device' : 'Cloud sync problem'}</strong>
+          <p className="muted">{saveFailed ? 'Browser storage is full or blocked. Export a backup before closing the app.' : syncProblem}</p>
+        </section>
+      )}
+
       {showCompletionBanner && !embedded && (
         <section className="card completion-banner">
           <div>
@@ -1782,6 +1459,11 @@ function TrackerApp({
               <div className="admin-menu-group">
                 <button className="admin-menu-link" onClick={handleExport}>Export backup</button>
                 <button className="admin-menu-link" onClick={handleImportClick}>Import backup</button>
+                {replacedCopies.map((copy) => (
+                  <button key={copy.savedAt} className="admin-menu-link" onClick={() => downloadJson(`${EXPORT_PREFIX}-replaced-${copy.source}-${copy.savedAt.slice(0, 19).replace(/[:T]/g, '-')}.json`, copy.data)}>
+                    Export replaced {copy.source} copy ({new Date(copy.savedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })})
+                  </button>
+                ))}
                 <input ref={fileInputRef} type="file" accept="application/json" hidden onChange={handleImport} />
               </div>
             </div>
@@ -1821,6 +1503,11 @@ function TrackerApp({
               <div className="admin-menu-group">
                 <button className="admin-menu-link" onClick={handleExport}>Export backup</button>
                 <button className="admin-menu-link" onClick={handleImportClick}>Import backup</button>
+                {replacedCopies.map((copy) => (
+                  <button key={copy.savedAt} className="admin-menu-link" onClick={() => downloadJson(`${EXPORT_PREFIX}-replaced-${copy.source}-${copy.savedAt.slice(0, 19).replace(/[:T]/g, '-')}.json`, copy.data)}>
+                    Export replaced {copy.source} copy ({new Date(copy.savedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })})
+                  </button>
+                ))}
                 <input ref={fileInputRef} type="file" accept="application/json" hidden onChange={handleImport} />
               </div>
             </div>

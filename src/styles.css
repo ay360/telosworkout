@@ -1668,3 +1668,17 @@ progress {
   color: var(--accent-deep);
   text-decoration: underline;
 }
+
+/* Pinned so the question is visible while scrolled down mid-workout. */
+.sync-banner {
+  display: grid;
+  gap: 12px;
+  position: sticky;
+  top: 8px;
+  z-index: 60;
+  background: #fff7ed;
+}
+
+.sync-banner p {
+  margin: 4px 0 0;
+}

@@ -58,7 +58,7 @@ The CLI prints the live URL when done (the `telosworkout` Firebase Hosting site)
 
 ### After deploying
 
-- The service worker cache name was bumped (now `hipsafe-pwa-v3`), so devices with the old version fetch fresh assets on next load. A hard refresh (or closing and reopening the installed PWA) picks it up immediately.
+- The service worker cache name was bumped (now `hipsafe-pwa-v4`), so devices with the old version fetch fresh assets on next load. A hard refresh (or closing and reopening the installed PWA) picks it up immediately.
 - Roll back if needed: Firebase Console → Hosting → Release history → "Rollback".
 
 ## Troubleshooting

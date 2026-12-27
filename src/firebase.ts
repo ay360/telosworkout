@@ -1,7 +1,7 @@
 import { initializeApp } from 'firebase/app'
 import { getAnalytics, isSupported } from 'firebase/analytics'
-import { getAuth, GoogleAuthProvider } from 'firebase/auth'
-import { getFirestore } from 'firebase/firestore'
+import { connectAuthEmulator, getAuth, GoogleAuthProvider } from 'firebase/auth'
+import { connectFirestoreEmulator, initializeFirestore } from 'firebase/firestore'
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY ?? '',
@@ -41,12 +41,21 @@ const safeFirebaseConfig = firebaseConfigReady
 
 export const app = initializeApp(safeFirebaseConfig)
 export const auth = getAuth(app)
-export const db = getFirestore(app)
+// Optional fields (goal, swappedFrom, tip) are often undefined, which Firestore rejects by default.
+export const db = initializeFirestore(app, { ignoreUndefinedProperties: true })
+
+// Local testing only: `VITE_USE_EMULATORS=1 npm run dev` with `firebase emulators:start`.
+const useEmulators = import.meta.env.DEV && import.meta.env.VITE_USE_EMULATORS === '1'
+if (useEmulators) {
+  connectAuthEmulator(auth, 'http://127.0.0.1:9095', { disableWarnings: true })
+  connectFirestoreEmulator(db, '127.0.0.1', 8085)
+}
+
 export const googleProvider = new GoogleAuthProvider()
 
 googleProvider.setCustomParameters({ prompt: 'select_account' })
 
-if (firebaseConfigReady) {
+if (firebaseConfigReady && !useEmulators) {
   isSupported()
     .then((supported) => {
       if (supported) {
