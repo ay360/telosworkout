@@ -9,7 +9,7 @@ export const baseWorkoutTemplates: Record<string, WorkoutDay> = {
       { name: 'Hip 90/90 Stretch', sets: 1, reps: '45 sec/side', tip: 'Move gently into range' },
     ],
     exercises: [
-      { name: 'Rowing Machine', sets: 1, reps: '20 mins', tip: 'Steady pace' },
+      { name: 'Indoor Cycling', sets: 1, reps: '20 mins', tip: 'Steady pace, saddle high enough that the hip never bends deeply' },
       { name: 'Dead Bug', sets: 2, reps: '10/side', tip: 'Slow and controlled' },
       { name: 'Plank', sets: 2, reps: '30–45 sec', tip: 'Neutral spine' },
     ],
@@ -38,6 +38,8 @@ export const baseWorkoutTemplates: Record<string, WorkoutDay> = {
     cooldown: [
       { name: 'Doorway Pec Stretch', sets: 2, reps: '30 sec/side', tip: 'Gentle chest opening' },
       { name: 'Overhead Tricep Stretch', sets: 2, reps: '30 sec/side', tip: 'Easy range only' },
+      { name: 'Hip Flexor Stretch', sets: 1, reps: '30 sec/side', tip: 'Daily hip stretch, pelvis tucked' },
+      { name: 'Figure 4 Glute Stretch', sets: 1, reps: '30 sec/side', tip: 'Daily hip stretch, keep it easy' },
     ],
   },
   Wed: {
@@ -48,7 +50,7 @@ export const baseWorkoutTemplates: Record<string, WorkoutDay> = {
       { name: 'Banded Lateral Walk', sets: 1, reps: '10 steps each way', tip: 'Stay low and controlled' },
     ],
     exercises: [
-      { name: 'Leg Press', sets: 4, reps: '10', tip: 'Controlled depth' },
+      { name: 'Leg Press', sets: 4, reps: '10', tip: 'Stop before the hip bends deeply; reduce the load if it aches' },
       { name: 'Goblet Squat', sets: 3, reps: '8–10', tip: 'Pain-free depth only' },
       { name: 'Romanian Deadlift', sets: 3, reps: '8', tip: 'Hip hinge' },
       { name: 'Hip Thrust / Glute Bridge', sets: 3, reps: '10', tip: 'Pause at top' },
@@ -60,7 +62,7 @@ export const baseWorkoutTemplates: Record<string, WorkoutDay> = {
     cooldown: [
       { name: 'Hip 90/90 Stretch', sets: 1, reps: '45 sec/side', tip: 'Breathe into rotation' },
       { name: 'Figure 4 Glute Stretch', sets: 1, reps: '30 sec/side', tip: 'Keep it easy' },
-      { name: 'Foam Roll - ITB / Glutes', sets: 1, reps: '2–3 mins', tip: 'Glutes and TFL mainly' },
+      { name: 'Foam Roll - ITB / Glutes', sets: 1, reps: '2–3 mins', tip: 'Glutes and TFL only; stay off the bony point at the side of the hip' },
     ],
   },
   Thu: {
@@ -82,6 +84,8 @@ export const baseWorkoutTemplates: Record<string, WorkoutDay> = {
     cooldown: [
       { name: 'Lat Stretch', sets: 2, reps: '30 sec/side', tip: 'Reach long through the ribcage' },
       { name: 'Cross-Body Rear Delt Stretch', sets: 2, reps: '30 sec/side', tip: 'Relax the shoulder, do not force it' },
+      { name: 'Hip Flexor Stretch', sets: 1, reps: '30 sec/side', tip: 'Daily hip stretch, pelvis tucked' },
+      { name: 'Figure 4 Glute Stretch', sets: 1, reps: '30 sec/side', tip: 'Daily hip stretch, keep it easy' },
     ],
   },
   Fri: {
@@ -90,8 +94,8 @@ export const baseWorkoutTemplates: Record<string, WorkoutDay> = {
     note: 'No loaded training. Walking and gentle mobility only if it helps you feel looser.',
     exercises: [],
     cooldown: [
-      { name: 'Hip Flexor Stretch', sets: 1, reps: '30 sec/side', tip: 'Optional' },
-      { name: 'Figure 4 Glute Stretch', sets: 1, reps: '30 sec/side', tip: 'Optional' },
+      { name: 'Hip Flexor Stretch', sets: 1, reps: '30 sec/side', tip: 'Daily hip stretch, gentle range' },
+      { name: 'Figure 4 Glute Stretch', sets: 1, reps: '30 sec/side', tip: 'Daily hip stretch, gentle range' },
     ],
   },
   Sat: {
@@ -99,10 +103,10 @@ export const baseWorkoutTemplates: Record<string, WorkoutDay> = {
     duration: '30 mins',
     note: 'Keep Saturday restorative. This should leave the hip calmer for the next week, not fatigued.',
     exercises: [
-      { name: 'Rowing Machine / Incline Walk', sets: 1, reps: '20 mins', tip: 'Moderate pace' },
+      { name: 'Indoor Cycling', sets: 1, reps: '20 mins', tip: 'Easy to moderate pace, saddle high' },
       { name: 'Hip 90/90 Stretch', sets: 2, reps: '45 sec/side', tip: 'Stay upright and breathe' },
       { name: 'Pigeon Pose', sets: 2, reps: '30 sec/side', tip: 'Gentle only, no forcing' },
-      { name: 'Foam Roll - ITB / Glutes', sets: 1, reps: '3–4 mins', tip: 'Glutes and TFL mainly; do not grind hard on the joint' },
+      { name: 'Foam Roll - ITB / Glutes', sets: 1, reps: '3–4 mins', tip: 'Glutes and TFL only; stay off the bony point at the side of the hip' },
     ],
     cooldown: [
       { name: 'Hip Flexor Stretch', sets: 1, reps: '30 sec/side', tip: 'Finish easy' },
@@ -115,11 +119,14 @@ export const baseWorkoutTemplates: Record<string, WorkoutDay> = {
     note: 'Full rest day. If stiff from driving or church, do a few minutes of mobility rather than a workout.',
     exercises: [],
     cooldown: [
-      { name: 'Hip 90/90 Stretch', sets: 1, reps: '45 sec/side', tip: 'Optional' },
-      { name: 'Hip Flexor Stretch', sets: 1, reps: '30 sec/side', tip: 'Optional' },
+      { name: 'Hip 90/90 Stretch', sets: 1, reps: '45 sec/side', tip: 'Daily hip stretch, gentle range' },
+      { name: 'Hip Flexor Stretch', sets: 1, reps: '30 sec/side', tip: 'Daily hip stretch, gentle range' },
     ],
   },
 }
+
+/** Includes rowing so earlier logs still count as cardio. */
+export const CARDIO_NAME_PATTERN = /Rowing|Incline Walk|Indoor Cycling/i
 
 export const supportOnlyExercises: FreeEntryExercise[] = [
   { name: 'Band Pull-Apart', category: 'Mobility', sets: 2, reps: '12', tip: 'Upper-back activation' },
@@ -138,7 +145,7 @@ const plannedExerciseEntries: FreeEntryExercise[] = Object.values(baseWorkoutTem
   template.exercises.map((exercise) => ({
     name: exercise.name,
     category: PLANNED_LEG_EXERCISE_NAMES.has(exercise.name) ? 'Legs'
-      : /Rowing|Incline Walk/i.test(exercise.name) ? 'Cardio'
+      : CARDIO_NAME_PATTERN.test(exercise.name) ? 'Cardio'
       : 'Strength',
     sets: exercise.sets,
     reps: exercise.reps,
@@ -179,6 +186,7 @@ export const libraryExerciseEntries: FreeEntryExercise[] = [
   { name: 'Single-Leg Press (Light)', category: 'Legs', sets: 3, reps: '10/side', tip: 'Light load, controlled depth, stop if the hip pinches', goalTags: ['Bulk'] },
   { name: 'Reverse Lunge (Supported)', category: 'Legs', sets: 2, reps: '8/side', tip: 'Hold a support, short step, pain-free range only', goalTags: ['Cut'] },
   // ---- Cut-focused additions (higher-volume, low-impact conditioning) ----
+  { name: 'Rowing Machine', category: 'Cardio', sets: 1, reps: '20 mins', tip: 'Steady pace; choose cycling instead if the hip aches' },
   { name: 'Rowing Intervals', category: 'Cardio', sets: 6, reps: '1 min hard / 1 min easy', tip: 'Low-impact intervals, smooth drive through the legs', goalTags: ['Cut'] },
   { name: 'Ski Erg', category: 'Cardio', sets: 5, reps: '1 min on / 1 min off', tip: 'Upper-body driven, zero hip impact', goalTags: ['Cut'] },
   { name: 'Incline Treadmill Walk', category: 'Cardio', sets: 1, reps: '20–30 mins', tip: 'Brisk walk, no running — keep the hip happy', goalTags: ['Cut'] },
@@ -239,11 +247,12 @@ export const EXERCISE_ALTERNATIVES: Record<string, string[]> = {
   'Calf Raise': ['Seated Calf Raise', 'Leg Press'],
   'Seated Calf Raise': ['Calf Raise', 'Leg Press'],
   'Side-Lying Leg Raise': ['Hip Abductor', 'Banded Lateral Walk', 'Glute Bridge'],
-  'Rowing Machine': ['Rowing Intervals', 'Ski Erg', 'Incline Treadmill Walk'],
-  'Rowing Machine / Incline Walk': ['Rowing Machine', 'Incline Treadmill Walk', 'Ski Erg'],
-  'Rowing Intervals': ['Assault Bike Intervals', 'Ski Erg', 'Rowing Machine'],
+  'Indoor Cycling': ['Incline Treadmill Walk', 'Ski Erg', 'Rowing Machine'],
+  'Rowing Machine': ['Indoor Cycling', 'Incline Treadmill Walk', 'Ski Erg'],
+  'Rowing Machine / Incline Walk': ['Indoor Cycling', 'Incline Treadmill Walk', 'Ski Erg'],
+  'Rowing Intervals': ['Indoor Cycling', 'Assault Bike Intervals', 'Ski Erg'],
   'Ski Erg': ['Rowing Intervals', 'Assault Bike Intervals', 'Rowing Machine'],
-  'Incline Treadmill Walk': ['Rowing Machine', 'Ski Erg', 'Assault Bike Intervals'],
+  'Incline Treadmill Walk': ['Indoor Cycling', 'Ski Erg', 'Assault Bike Intervals'],
   'Assault Bike Intervals': ['Rowing Intervals', 'Ski Erg', 'Incline Treadmill Walk'],
   "Farmer's Carry": ['Step-Ups (Low Box)', 'Chest-Supported Row'],
   'Cable Woodchop': ['Cable Crunch', 'Dead Bug', 'Bicycle Crunch'],
@@ -298,6 +307,12 @@ export const EXERCISE_INPUT_CONFIG: Record<string, ExerciseInputConfig> = {
     primaryLabel: 'DB / cable weight',
     primaryPlaceholder: 'kg',
     secondaryLabel: 'Reps',
+  },
+  'Indoor Cycling': {
+    primaryLabel: 'Level',
+    primaryPlaceholder: 'Resistance',
+    primaryInputMode: 'numeric',
+    secondaryLabel: 'Time / distance',
   },
   'Rowing Machine': {
     primaryLabel: 'Level',

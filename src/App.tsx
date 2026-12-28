@@ -17,6 +17,7 @@ import {
 } from './firebase'
 import ExerciseGallery from './components/ExerciseGallery'
 import {
+  CARDIO_NAME_PATTERN,
   FREE_ENTRY_EXERCISES,
   NO_PRIMARY_INPUT_EXERCISES,
   baseWorkoutTemplates,
@@ -192,7 +193,7 @@ function findPreviousExerciseEntry(
 }
 
 function getDefaultRestSeconds(exerciseName: string) {
-  if (/Rowing|Incline Walk|Stretch|Foam Roll|Pigeon|90\/90/i.test(exerciseName)) return 0
+  if (CARDIO_NAME_PATTERN.test(exerciseName) || /Stretch|Foam Roll|Pigeon|90\/90/i.test(exerciseName)) return 0
   if (NO_PRIMARY_INPUT_EXERCISES.has(exerciseName)) return 45
   if (/Bench|Press|Squat|Deadlift|Leg Press|Hip Thrust|Row|Pulldown/i.test(exerciseName)) return 90
   return 60
@@ -336,6 +337,7 @@ function SimpleRoutineCard({
       {item.day && <div className="muted">Day: {item.day}</div>}
       <div className="muted">Sets/Reps: {item.sets} × {item.reps}</div>
       {item.duration && <div className="muted">Duration: {item.duration}</div>}
+      {item.tip && <div className="muted">{item.tip}</div>}
     </div>
   )
 }
@@ -500,6 +502,7 @@ function ExerciseTrackerCard({
       {isExpanded && (
         <>
           <ExerciseGallery exerciseName={exercise.name} />
+          {exercise.tip && <p className="muted small-gap">{exercise.tip}</p>}
           {previousEntry && (
             <div className={`recommendation-line ${recommendation.tone}`} title={recommendation.detail}>
               <span className="recommendation-label">
@@ -1021,7 +1024,7 @@ function TrackerApp({
           if (weight && reps) weeklyVolume += weight * reps
         })
 
-        if (/Rowing|Incline Walk/i.test(exercise.name)) {
+        if (CARDIO_NAME_PATTERN.test(exercise.name)) {
           weeklyCardioMinutes += entry.setsData.reduce((total, set) => total + parseLoggedNumber(set.reps), 0)
         }
       })
@@ -1727,14 +1730,12 @@ function TrackerApp({
             </div>
           ) : null}
 
-          {workout.exercises.length > 0 && (
-            <DailySupportSection
-              title="Post-Exercise Reset"
-              items={workout.cooldown}
-              expanded={expandedSupportSections.cooldown ?? false}
-              onToggle={() => setExpandedSupportSections((previous) => ({ ...previous, cooldown: !(previous.cooldown ?? false) }))}
-            />
-          )}
+          <DailySupportSection
+            title={workout.exercises.length > 0 ? 'Post-Exercise Reset' : 'Daily Stretches'}
+            items={workout.cooldown}
+            expanded={expandedSupportSections.cooldown ?? false}
+            onToggle={() => setExpandedSupportSections((previous) => ({ ...previous, cooldown: !(previous.cooldown ?? false) }))}
+          />
         </section>
       )}
 

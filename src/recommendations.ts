@@ -1,10 +1,10 @@
 import { hasExerciseContent, isExerciseComplete } from './entries'
 import {
+  CARDIO_NAME_PATTERN,
   EXERCISE_ALTERNATIVES,
   FREE_ENTRY_EXERCISES,
   baseWorkoutTemplates,
   getExerciseInputConfig,
-  uniqueExercisesByName,
 } from './workoutData'
 import type { Exercise, ExerciseEntry, ExerciseRecommendation, FreeEntryExercise } from './types'
 
@@ -44,7 +44,7 @@ export function hasHardSignal(entry: ExerciseEntry) {
 export function getExerciseCategory(exerciseName: string): FreeEntryExercise['category'] {
   const match = FREE_ENTRY_EXERCISES.find((exercise) => exercise.name === exerciseName)
   if (match) return match.category
-  if (/Rowing|Incline Walk/i.test(exerciseName)) return 'Cardio'
+  if (CARDIO_NAME_PATTERN.test(exerciseName)) return 'Cardio'
   if (/Crunch|Bug|Plank|Rollout|Knee Raise/i.test(exerciseName)) return 'Core'
   if (/Stretch|Foam|Pigeon|90\/90/i.test(exerciseName)) return 'Mobility'
   if (/Press.*Leg|Leg Press|Squat|Lunge|Deadlift|Hamstring|Calf|Glute|Hip Thrust|Hip Abductor/i.test(exerciseName)) return 'Legs'
@@ -65,15 +65,16 @@ export function getExerciseAlternatives(exerciseName: string) {
 export function getActionableExerciseAlternatives(exerciseName: string, existingExerciseNames: string[]) {
   const existingNames = new Set(existingExerciseNames)
   const category = getExerciseCategory(exerciseName)
-  const candidates = uniqueExercisesByName([
+  // Keep this order: listed alternatives first, then the same category, then everything else.
+  const candidates = [
     ...getExerciseAlternatives(exerciseName)
       .map((name) => FREE_ENTRY_EXERCISES.find((exercise) => exercise.name === name))
       .filter((exercise): exercise is FreeEntryExercise => Boolean(exercise)),
     ...FREE_ENTRY_EXERCISES.filter((exercise) => exercise.category === category),
     ...FREE_ENTRY_EXERCISES.filter((exercise) => exercise.category !== category),
-  ])
+  ]
 
-  return candidates
+  return Array.from(new Set(candidates))
     .filter((exercise) => exercise.name !== exerciseName)
     .filter((exercise) => !existingNames.has(exercise.name))
     .filter((exercise) => Boolean(findExerciseDefinition(exercise.name)))
