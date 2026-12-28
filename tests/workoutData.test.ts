@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { getExerciseCategory, getSwapOptionsForExercise } from '../src/recommendations'
-import { CARDIO_NAME_PATTERN, EXERCISE_ALTERNATIVES, FREE_ENTRY_EXERCISES, baseWorkoutTemplates } from '../src/workoutData'
+import { CARDIO_NAME_PATTERN, EXERCISE_ALTERNATIVES, FREE_ENTRY_EXERCISES, baseWorkoutTemplates, dailyHipRoutine } from '../src/workoutData'
 
 const library = new Set(FREE_ENTRY_EXERCISES.map((exercise) => exercise.name))
 
@@ -21,9 +21,11 @@ it('offers the listed alternatives first', () => {
 it('only suggests swaps that exist in the library', () => {
   expect(Object.values(EXERCISE_ALTERNATIVES).flat().filter((name) => !library.has(name))).toEqual([])
 })
-it('includes a hip stretch every day', () => {
-  for (const [day, plan] of Object.entries(baseWorkoutTemplates)) {
-    const all = [...(plan.warmup ?? []), ...plan.exercises, ...(plan.cooldown ?? [])]
-    expect(all.some((item) => /Hip Flexor|Figure 4|90\/90/.test(item.name)), day).toBe(true)
-  }
+it('keeps the daily hip routine gentle, loggable and free of repeats', () => {
+  const names = dailyHipRoutine.map((item) => item.name)
+  expect(names.filter((name) => !library.has(name))).toEqual([])
+  expect(names).not.toContain('Pigeon Pose')
+  expect(names).not.toContain('Figure 4 Glute Stretch')
+  const cooldowns = Object.values(baseWorkoutTemplates).flatMap((day) => (day.cooldown ?? []).map((item) => item.name))
+  expect(cooldowns.filter((name) => names.includes(name))).toEqual([])
 })

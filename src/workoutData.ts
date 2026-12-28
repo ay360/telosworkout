@@ -1,4 +1,4 @@
-import type { ExerciseInputConfig, FreeEntryExercise, WorkoutDay } from './types'
+import type { Exercise, ExerciseInputConfig, FreeEntryExercise, WorkoutDay } from './types'
 
 export const baseWorkoutTemplates: Record<string, WorkoutDay> = {
   Mon: {
@@ -14,7 +14,6 @@ export const baseWorkoutTemplates: Record<string, WorkoutDay> = {
       { name: 'Plank', sets: 2, reps: '30–45 sec', tip: 'Neutral spine' },
     ],
     cooldown: [
-      { name: 'Hip Flexor Stretch', sets: 1, reps: '30 sec/side', tip: 'Pelvis tucked' },
       { name: 'Figure 4 Glute Stretch', sets: 1, reps: '30 sec/side', tip: 'Stay easy' },
     ],
   },
@@ -38,8 +37,6 @@ export const baseWorkoutTemplates: Record<string, WorkoutDay> = {
     cooldown: [
       { name: 'Doorway Pec Stretch', sets: 2, reps: '30 sec/side', tip: 'Gentle chest opening' },
       { name: 'Overhead Tricep Stretch', sets: 2, reps: '30 sec/side', tip: 'Easy range only' },
-      { name: 'Hip Flexor Stretch', sets: 1, reps: '30 sec/side', tip: 'Daily hip stretch, pelvis tucked' },
-      { name: 'Figure 4 Glute Stretch', sets: 1, reps: '30 sec/side', tip: 'Daily hip stretch, keep it easy' },
     ],
   },
   Wed: {
@@ -84,8 +81,6 @@ export const baseWorkoutTemplates: Record<string, WorkoutDay> = {
     cooldown: [
       { name: 'Lat Stretch', sets: 2, reps: '30 sec/side', tip: 'Reach long through the ribcage' },
       { name: 'Cross-Body Rear Delt Stretch', sets: 2, reps: '30 sec/side', tip: 'Relax the shoulder, do not force it' },
-      { name: 'Hip Flexor Stretch', sets: 1, reps: '30 sec/side', tip: 'Daily hip stretch, pelvis tucked' },
-      { name: 'Figure 4 Glute Stretch', sets: 1, reps: '30 sec/side', tip: 'Daily hip stretch, keep it easy' },
     ],
   },
   Fri: {
@@ -93,10 +88,6 @@ export const baseWorkoutTemplates: Record<string, WorkoutDay> = {
     duration: '',
     note: 'No loaded training. Walking and gentle mobility only if it helps you feel looser.',
     exercises: [],
-    cooldown: [
-      { name: 'Hip Flexor Stretch', sets: 1, reps: '30 sec/side', tip: 'Daily hip stretch, gentle range' },
-      { name: 'Figure 4 Glute Stretch', sets: 1, reps: '30 sec/side', tip: 'Daily hip stretch, gentle range' },
-    ],
   },
   Sat: {
     title: 'Mobility + Recovery',
@@ -109,7 +100,6 @@ export const baseWorkoutTemplates: Record<string, WorkoutDay> = {
       { name: 'Foam Roll - ITB / Glutes', sets: 1, reps: '3–4 mins', tip: 'Glutes and TFL only; stay off the bony point at the side of the hip' },
     ],
     cooldown: [
-      { name: 'Hip Flexor Stretch', sets: 1, reps: '30 sec/side', tip: 'Finish easy' },
       { name: 'Figure 4 Glute Stretch', sets: 1, reps: '30 sec/side', tip: 'Gentle only' },
     ],
   },
@@ -118,12 +108,17 @@ export const baseWorkoutTemplates: Record<string, WorkoutDay> = {
     duration: '',
     note: 'Full rest day. If stiff from driving or church, do a few minutes of mobility rather than a workout.',
     exercises: [],
-    cooldown: [
-      { name: 'Hip 90/90 Stretch', sets: 1, reps: '45 sec/side', tip: 'Daily hip stretch, gentle range' },
-      { name: 'Hip Flexor Stretch', sets: 1, reps: '30 sec/side', tip: 'Daily hip stretch, gentle range' },
-    ],
   },
 }
+
+/** Shown every day, including rest days, and kept separate from the day's plan. */
+export const dailyHipRoutine: Exercise[] = [
+  { name: 'Pelvic Tilt', sets: 1, reps: '10 slow', tip: 'On your back, knees bent. Gently flatten the lower back, then release' },
+  { name: 'Bent-Knee Fall-Out', sets: 1, reps: '10/side', tip: 'On your back, let one knee drift out slowly. Keep the pelvis still' },
+  { name: 'Hip Flexor Stretch', sets: 2, reps: '30 sec/side', tip: 'Half kneeling, pelvis tucked. Feel it at the front of the hip' },
+  { name: 'Lying Hamstring Stretch', sets: 1, reps: '30 sec/side', tip: 'Use a strap or towel, knee slightly bent. Stop before the hip pinches' },
+  { name: 'Glute Bridge', sets: 2, reps: '10', tip: 'Bodyweight only. Slow lift, squeeze the glutes, no lower-back arch' },
+]
 
 /** Includes rowing so earlier logs still count as cardio. */
 export const CARDIO_NAME_PATTERN = /Rowing|Incline Walk|Indoor Cycling/i
@@ -169,6 +164,9 @@ export const libraryExerciseEntries: FreeEntryExercise[] = [
   { name: 'Foam Roll - ITB / Glutes', category: 'Mobility', sets: 1, reps: '3–4 mins', tip: 'Glutes and TFL only' },
   { name: 'Hip Flexor Stretch', category: 'Mobility', sets: 2, reps: '30 sec/side', tip: 'Pelvis tucked' },
   { name: 'Figure 4 Glute Stretch', category: 'Mobility', sets: 2, reps: '30 sec/side', tip: 'Gentle stretch' },
+  { name: 'Pelvic Tilt', category: 'Mobility', sets: 1, reps: '10 slow', tip: 'Small, controlled movement' },
+  { name: 'Bent-Knee Fall-Out', category: 'Mobility', sets: 1, reps: '10/side', tip: 'Keep the pelvis still' },
+  { name: 'Lying Hamstring Stretch', category: 'Mobility', sets: 1, reps: '30 sec/side', tip: 'Knee slightly bent, gentle range' },
   { name: 'Single-Leg RDL', category: 'Legs', sets: 2, reps: '8/side', tip: 'Balance and hinge' },
   // ---- Bulk-focused additions (heavy, low-impact, hip-safe) ----
   { name: 'Machine Chest Press', category: 'Strength', sets: 3, reps: '8–10', tip: 'Seated and supported, no hip strain', goalTags: ['Bulk'] },
@@ -500,6 +498,15 @@ export const EXERCISE_INPUT_CONFIG: Record<string, ExerciseInputConfig> = {
   'Hip Flexor Stretch': {
     secondaryLabel: 'Time',
   },
+  'Lying Hamstring Stretch': {
+    secondaryLabel: 'Time',
+  },
+  'Pelvic Tilt': {
+    secondaryLabel: 'Reps',
+  },
+  'Bent-Knee Fall-Out': {
+    secondaryLabel: 'Reps',
+  },
   'Figure 4 Glute Stretch': {
     secondaryLabel: 'Time',
   },
@@ -527,6 +534,9 @@ export const NO_PRIMARY_INPUT_EXERCISES = new Set([
   'Cross-Body Rear Delt Stretch',
   'Hip Flexor Stretch',
   'Figure 4 Glute Stretch',
+  'Pelvic Tilt',
+  'Bent-Knee Fall-Out',
+  'Lying Hamstring Stretch',
 ])
 
 export function getExerciseInputConfig(exerciseName: string): ExerciseInputConfig {

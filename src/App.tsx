@@ -21,6 +21,7 @@ import {
   FREE_ENTRY_EXERCISES,
   NO_PRIMARY_INPUT_EXERCISES,
   baseWorkoutTemplates,
+  dailyHipRoutine,
   getExerciseInputConfig,
 } from './workoutData'
 import {
@@ -344,11 +345,13 @@ function SimpleRoutineCard({
 
 function DailySupportSection({
   title,
+  description = 'Built into the day so the hip prep and recovery are harder to skip.',
   items,
   expanded,
   onToggle,
 }: {
   title: string
+  description?: string
   items?: Exercise[]
   expanded: boolean
   onToggle: () => void
@@ -360,7 +363,7 @@ function DailySupportSection({
       <div className="section-head">
         <div>
           <h3>{title}</h3>
-          <p className="muted">Built into the day so the hip prep and recovery are harder to skip.</p>
+          <p className="muted">{description}</p>
         </div>
         <button
           type="button"
@@ -1086,6 +1089,9 @@ function TrackerApp({
     : []
   const otherFreeExercises = availableFreeExercises.filter((item) => !goalMatchedExercises.includes(item))
 
+  // Open on rest days, when it is the only thing to do.
+  const dailyRoutineExpanded = expandedSupportSections.daily ?? workout.exercises.length === 0
+
   const allPlannerSectionsExpanded = workout.exercises.length > 0
     && workout.exercises.every((exercise) => expandedExercises[exercise.name])
     && (expandedSupportSections.warmup ?? true)
@@ -1698,6 +1704,14 @@ function TrackerApp({
             {workout.exercises.length === 0 && <p className="muted small-gap">This is a full recovery day. If you need to log anything, use the add-ons above for very light core or mobility work.</p>}
           </div>
 
+          <DailySupportSection
+            title="Daily Hip Routine"
+            description="About 8 minutes, every day, workout or not. Keep it gentle and skip anything that brings on hip pain."
+            items={dailyHipRoutine}
+            expanded={dailyRoutineExpanded}
+            onToggle={() => setExpandedSupportSections((previous) => ({ ...previous, daily: !dailyRoutineExpanded }))}
+          />
+
           {workout.exercises.length > 0 && (
             <DailySupportSection
               title="Pre-Exercise Prep"
@@ -1730,12 +1744,14 @@ function TrackerApp({
             </div>
           ) : null}
 
-          <DailySupportSection
-            title={workout.exercises.length > 0 ? 'Post-Exercise Reset' : 'Daily Stretches'}
-            items={workout.cooldown}
-            expanded={expandedSupportSections.cooldown ?? false}
-            onToggle={() => setExpandedSupportSections((previous) => ({ ...previous, cooldown: !(previous.cooldown ?? false) }))}
-          />
+          {workout.exercises.length > 0 && (
+            <DailySupportSection
+              title="Post-Exercise Reset"
+              items={workout.cooldown}
+              expanded={expandedSupportSections.cooldown ?? false}
+              onToggle={() => setExpandedSupportSections((previous) => ({ ...previous, cooldown: !(previous.cooldown ?? false) }))}
+            />
+          )}
         </section>
       )}
 
