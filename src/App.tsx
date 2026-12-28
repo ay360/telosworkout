@@ -15,13 +15,14 @@ import {
   firebaseConfigReady,
   googleProvider,
 } from './firebase'
+import DailyHipRoutine from './components/DailyHipRoutine'
 import ExerciseGallery from './components/ExerciseGallery'
+import { DAILY_ROUTINE_NAME, withoutDailyRoutine } from './dailyRoutine'
 import {
   CARDIO_NAME_PATTERN,
   FREE_ENTRY_EXERCISES,
   NO_PRIMARY_INPUT_EXERCISES,
   baseWorkoutTemplates,
-  dailyHipRoutine,
   getExerciseInputConfig,
 } from './workoutData'
 import {
@@ -122,7 +123,7 @@ function createLoggedExerciseFromEntry(name: string, entry: ExerciseEntry): Exer
 
 function mergeLoggedExercises(workout: WorkoutDay, entries: Record<string, ExerciseEntry>) {
   const plannedNames = new Set(workout.exercises.map((exercise) => exercise.name))
-  const recoveredExercises = Object.entries(entries)
+  const recoveredExercises = Object.entries(withoutDailyRoutine(entries))
     .filter(([name, entry]) => !plannedNames.has(name) && hasExerciseContent(entry))
     .map(([name, entry]) => createLoggedExerciseFromEntry(name, entry))
 
@@ -132,6 +133,10 @@ function mergeLoggedExercises(workout: WorkoutDay, entries: Record<string, Exerc
     ...workout,
     exercises: [...workout.exercises, ...recoveredExercises],
   }
+}
+
+function countRoutineDays(weekMonday: string, history: Record<string, Record<string, ExerciseEntry>>) {
+  return DAY_ORDER.filter((day) => history[formatWorkoutKey(weekMonday, day)]?.[DAILY_ROUTINE_NAME]?.done).length
 }
 
 function getWorkoutForWeekDay(
@@ -194,7 +199,7 @@ function findPreviousExerciseEntry(
 }
 
 function getDefaultRestSeconds(exerciseName: string) {
-  if (CARDIO_NAME_PATTERN.test(exerciseName) || /Stretch|Foam Roll|Pigeon|90\/90/i.test(exerciseName)) return 0
+  if (CARDIO_NAME_PATTERN.test(exerciseName) || getExerciseCategory(exerciseName) === 'Stretches' || /Foam Roll/i.test(exerciseName)) return 0
   if (NO_PRIMARY_INPUT_EXERCISES.has(exerciseName)) return 45
   if (/Bench|Press|Squat|Deadlift|Leg Press|Hip Thrust|Row|Pulldown/i.test(exerciseName)) return 90
   return 60
@@ -298,6 +303,14 @@ function formatExportName() {
   return `${EXPORT_PREFIX}-${iso}.json`
 }
 
+function formatToday() {
+  return new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
+}
+
+const APP_UPDATED = new Date(__BUILD_TIME__).toLocaleString('en-GB', {
+  day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+})
+
 const UNREADABLE_KEY = `${STORAGE_KEY}-unreadable`
 
 /** Reads saved data before the first render, so an empty state is never autosaved over it. */
@@ -345,13 +358,11 @@ function SimpleRoutineCard({
 
 function DailySupportSection({
   title,
-  description = 'Built into the day so the hip prep and recovery are harder to skip.',
   items,
   expanded,
   onToggle,
 }: {
   title: string
-  description?: string
   items?: Exercise[]
   expanded: boolean
   onToggle: () => void
@@ -363,7 +374,7 @@ function DailySupportSection({
       <div className="section-head">
         <div>
           <h3>{title}</h3>
-          <p className="muted">{description}</p>
+          <p className="muted">Built into the day so the hip prep and recovery are harder to skip.</p>
         </div>
         <button
           type="button"
@@ -735,6 +746,7 @@ function TrackerApp({
   const [showAdminMenu, setShowAdminMenu] = useState(false)
   const [showBackToTop, setShowBackToTop] = useState(false)
   const [weekMonday, setWeekMonday] = useState(initial.data.weekStartedAt)
+  const [today, setToday] = useState(formatToday)
   const [day, setDay] = useState(getDefaultWorkoutDay)
   const [history, setHistory] = useState(initial.data.history)
   const [expandedExercises, setExpandedExercises] = useState<Record<string, boolean>>(readSessionExpanded)
@@ -811,9 +823,10 @@ function TrackerApp({
     return () => window.removeEventListener('storage', onStorage)
   }, [deviceData])
 
-  // Move to the new week if the app stays open past Sunday night.
+  // Keep the date right, and move to the new week, while the app stays open.
   useEffect(() => {
     const checkWeek = () => {
+      setToday(formatToday())
       const currentWeek = getWeekStartISO(new Date())
       if (currentWeek === weekMonday) return
       setWeekMonday(currentWeek)
@@ -983,7 +996,7 @@ function TrackerApp({
         })
       }).length
       const weekMetrics = weeklyMetrics[weekMon] || defaultMetrics
-      return { weekMonday: weekMon, sessionsDone, ...weekMetrics }
+      return { weekMonday: weekMon, sessionsDone, routineDays: countRoutineDays(weekMon, history), ...weekMetrics }
     })
   }, [history, trackedWeekMondayDates, weeklyMetrics, workoutTemplates, workoutOverrides])
 
@@ -1046,7 +1059,7 @@ function TrackerApp({
       })
 
       DAY_ORDER.forEach((dayOption) => {
-        Object.values(history[formatWorkoutKey(weekMon, dayOption)] || {}).forEach((entry) => {
+        Object.values(withoutDailyRoutine(history[formatWorkoutKey(weekMon, dayOption)] || {})).forEach((entry) => {
           overallLoggedSets += countLoggedSets(entry)
         })
       })
@@ -1230,8 +1243,8 @@ function TrackerApp({
 
     const sourceWorkout = getWorkoutForWeekDay(weekMonday, fromDay, workoutTemplates, workoutOverrides, history)
     const targetWorkout = getWorkoutForWeekDay(weekMonday, toDay, workoutTemplates, workoutOverrides, history)
-    const sourceEntries = history[formatWorkoutKey(weekMonday, fromDay)] || {}
-    const targetEntries = history[formatWorkoutKey(weekMonday, toDay)] || {}
+    const sourceEntries = withoutDailyRoutine(history[formatWorkoutKey(weekMonday, fromDay)] || {})
+    const targetEntries = withoutDailyRoutine(history[formatWorkoutKey(weekMonday, toDay)] || {})
     const sourceHasLoggedData = Object.values(sourceEntries).some(hasExerciseContent)
     const targetHasWorkout = targetWorkout.exercises.length > 0 || Object.values(targetEntries).some(hasExerciseContent)
     const mergedTargetExercises = [
@@ -1401,6 +1414,10 @@ function TrackerApp({
       {!embedded && (
         <header className="hero card">
           <h1>Workout Tracker</h1>
+          <p className="muted app-date">
+            <span>Today: {today}</span>
+            <span>App updated: {APP_UPDATED}</span>
+          </p>
         </header>
       )}
 
@@ -1580,6 +1597,7 @@ function TrackerApp({
                   <option value="Legs">Legs</option>
                   <option value="Cardio">Cardio</option>
                   <option value="Core">Core</option>
+                  <option value="Stretches">Stretches</option>
                   <option value="Mobility">Mobility</option>
                 </select>
               </label>
@@ -1704,12 +1722,13 @@ function TrackerApp({
             {workout.exercises.length === 0 && <p className="muted small-gap">This is a full recovery day. If you need to log anything, use the add-ons above for very light core or mobility work.</p>}
           </div>
 
-          <DailySupportSection
-            title="Daily Hip Routine"
-            description="About 8 minutes, every day, workout or not. Keep it gentle and skip anything that brings on hip pain."
-            items={dailyHipRoutine}
+          <DailyHipRoutine
+            day={day}
+            entry={workoutEntries[DAILY_ROUTINE_NAME]}
+            daysDoneThisWeek={countRoutineDays(weekMonday, history)}
             expanded={dailyRoutineExpanded}
-            onToggle={() => setExpandedSupportSections((previous) => ({ ...previous, daily: !dailyRoutineExpanded }))}
+            onToggleExpanded={() => setExpandedSupportSections((previous) => ({ ...previous, daily: !dailyRoutineExpanded }))}
+            onChange={(entry) => setWorkoutEntry(DAILY_ROUTINE_NAME, entry)}
           />
 
           {workout.exercises.length > 0 && (
@@ -1765,7 +1784,7 @@ function TrackerApp({
               </div>
               <div className="library-filters">
                 <div className="button-row scroll-row library-filter-row">
-                  {(['All', 'Strength', 'Legs', 'Cardio', 'Core', 'Mobility'] as const).map((option) => (
+                  {(['All', 'Strength', 'Legs', 'Cardio', 'Core', 'Stretches', 'Mobility'] as const).map((option) => (
                     <button key={option} className={`library-chip${libraryCategory === option ? ' active' : ''}`} onClick={() => setLibraryCategory(option)}>{option}</button>
                   ))}
                 </div>
@@ -1847,6 +1866,7 @@ function TrackerApp({
               </div>
               <div className="summary-grid top-gap">
                 <div><span className="muted">Main sessions:</span> {row.sessionsDone}/3</div>
+                <div><span className="muted">Hip routine:</span> {row.routineDays}/7 days</div>
                 <div><span className="muted">Weight:</span> {row.weight || '-'}</div>
                 <div><span className="muted">Waist:</span> {row.waist || '-'}</div>
                 <div><span className="muted">Sleep:</span> {row.sleep || '-'}</div>
@@ -1866,6 +1886,7 @@ function TrackerApp({
             <div className="card stat-card"><div className="stat-label">Logged sets</div><div className="stat-value">{progressAnalytics.weeklyLoggedSets}</div><span className="muted">This week</span></div>
             <div className="card stat-card"><div className="stat-label">Training volume</div><div className="stat-value">{Math.round(progressAnalytics.weeklyVolume)}</div><span className="muted">kg reps</span></div>
             <div className="card stat-card"><div className="stat-label">Cardio</div><div className="stat-value">{Math.round(progressAnalytics.weeklyCardioMinutes)}</div><span className="muted">mins logged</span></div>
+            <div className="card stat-card"><div className="stat-label">Hip routine</div><div className="stat-value">{countRoutineDays(weekMonday, history)}/7</div><span className="muted">Days this week</span></div>
             <div className="card stat-card"><div className="stat-label">Best bench</div><div className="stat-value">{bestBench === '-' ? '-' : `${bestBench} kg`}</div></div>
             <div className="card stat-card"><div className="stat-label">Overall sessions</div><div className="stat-value">{progressAnalytics.overallCompletedSessions}</div><span className="muted">Main gym days</span></div>
           </div>
