@@ -1,8 +1,8 @@
 import { existsSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import { getExerciseCategory, getSwapOptionsForExercise } from '../src/recommendations'
-import { getExerciseImages } from '../src/exerciseMedia'
-import { CARDIO_NAME_PATTERN, EXERCISE_ALTERNATIVES, FREE_ENTRY_EXERCISES, baseWorkoutTemplates, dailyHipRoutine } from '../src/workoutData'
+import { bundledImages, getExerciseImages } from '../src/exerciseMedia'
+import { CARDIO_NAME_PATTERN, COMPRESSIVE_HIP_EXERCISES, EXERCISE_ALTERNATIVES, FREE_ENTRY_EXERCISES, baseWorkoutTemplates, dailyHipRoutine } from '../src/workoutData'
 
 const library = new Set(FREE_ENTRY_EXERCISES.map((exercise) => exercise.name))
 
@@ -35,7 +35,8 @@ it('has an image for every exercise, and every bundled file exists', () => {
   const names = new Set([...library, ...Object.values(baseWorkoutTemplates).flatMap((day) =>
     [...(day.warmup ?? []), ...day.exercises, ...(day.cooldown ?? [])].map((item) => item.name))])
   expect([...names].filter((name) => getExerciseImages(name).length === 0)).toEqual([])
-  const files = [...names].flatMap((name) => getExerciseImages(name)).map((image) => image.thumbnailUrl).filter((url) => !url.startsWith('http'))
+  const files = [...names].flatMap((name) => getExerciseImages(name)).map((image) => image.thumbnailUrl)
+  expect(files.filter((url) => url.startsWith('http'))).toEqual([])
   expect(files.filter((url) => !existsSync(`public/exercises/${url.split('/').pop()}`))).toEqual([])
 })
 it('groups stretches together in the library', () => {
@@ -43,4 +44,26 @@ it('groups stretches together in the library', () => {
   expect(stretches.length).toBe(24)
   expect([...library].filter((name) => / Stretch$/.test(name) && !stretches.includes(name))).toEqual([])
   expect(getExerciseCategory('Dead Bug')).toBe('Core')
+})
+it('never plans or suggests stretches that compress the outer hip', () => {
+  const planned = [...dailyHipRoutine, ...Object.values(baseWorkoutTemplates).flatMap((day) =>
+    [...(day.warmup ?? []), ...day.exercises, ...(day.cooldown ?? [])])].map((item) => item.name)
+  expect(planned.filter((name) => COMPRESSIVE_HIP_EXERCISES.has(name))).toEqual([])
+  const suggested = [...library].flatMap((name) => getSwapOptionsForExercise({ name, sets: 1, reps: '10' }, [name]))
+  expect(suggested.filter((name) => COMPRESSIVE_HIP_EXERCISES.has(name))).toEqual([])
+})
+it('trains the main upper-body pushes and pulls, and the side of the hip, twice a week in shorter sessions', () => {
+  const names = (day: string) => baseWorkoutTemplates[day].exercises.map((item) => item.name)
+  for (const day of ['Tue', 'Thu']) {
+    expect(names(day).some((name) => /Bench Press|Incline/.test(name))).toBe(true)
+    expect(names(day).some((name) => /Row/.test(name))).toBe(true)
+  }
+  expect(names('Wed')).toContain('Hip Abductor')
+  expect(names('Sat')).toContain('Side-Lying Leg Raise')
+  for (const day of ['Tue', 'Wed', 'Thu']) expect(baseWorkoutTemplates[day].exercises.reduce((sum, item) => sum + item.sets, 0)).toBeLessThanOrEqual(19)
+  expect(['Fri', 'Sun'].flatMap(names)).toEqual([])
+})
+it('keeps exercises in the library when they leave the plan', () => {
+  // The combined rowing/walking entry only exists in old logs.
+  expect(Object.keys(bundledImages).filter((name) => !library.has(name))).toEqual(['Rowing Machine / Incline Walk'])
 })
