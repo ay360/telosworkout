@@ -1,6 +1,6 @@
 import { doc, getDocFromServer, runTransaction, serverTimestamp, type Firestore, type Timestamp } from 'firebase/firestore'
 import { hasExerciseContent } from './entries'
-import { migratePersistedData } from './persistence'
+import { migratePersistedData, parseWorkoutKey } from './persistence'
 import type { Metrics, PersistedDataV4 } from './types'
 
 const SYNC_BASE_KEY = 'hipsafe-sync-base-v1'
@@ -23,7 +23,7 @@ export type SyncBase = {
 
 export type CloudCopy = { data: PersistedDataV4 | null; token: CloudToken }
 
-export type SyncDecision = 'in-sync' | 'load-cloud' | 'upload-device' | 'conflict'
+export type SyncDecision = 'in-sync' | 'load-cloud' | 'upload-device' | 'use-cloud-dates' | 'conflict'
 
 export type ReplacedCopy = { savedAt: string; source: 'device' | 'cloud'; data: PersistedDataV4 }
 
@@ -77,7 +77,46 @@ export function hasUserContent(data: PersistedDataV4): boolean {
     || Object.values(data.weeklyMetrics).some((metrics) => hasMetrics(metrics) && !isPrefilledMetrics(metrics))
 }
 
+/** Content with each week numbered from the first logged week, so only the calendar dates are left out. */
+function getUndatedFingerprint(data: PersistedDataV4): string | null {
+  const toDays = (weekMonday: string) => Date.parse(`${weekMonday}T00:00:00Z`) / 86_400_000
+  const loggedWeeks = Object.entries(data.history)
+    .filter(([, session]) => Object.values(session).some(hasExerciseContent))
+    .map(([key]) => parseWorkoutKey(key)?.weekMonday)
+    .filter((week): week is string => Boolean(week))
+  if (loggedWeeks.length === 0) return null
+
+  const firstDay = Math.min(...loggedWeeks.map(toDays))
+  const renumber = <T>(record: Record<string, T>) => Object.fromEntries(
+    Object.entries(record).map(([key, value]) => [
+      key.replace(/\d{4}-\d{2}-\d{2}/, (week) => String((toDays(week) - firstDay) / 7)),
+      value,
+    ]),
+  )
+  const metrics = Object.fromEntries(Object.entries(data.weeklyMetrics).filter(([, value]) => !isPrefilledMetrics(value)))
+  return getFingerprint({
+    ...data,
+    history: renumber(data.history),
+    weeklyMetrics: renumber(metrics),
+    workoutOverrides: renumber(data.workoutOverrides),
+  })
+}
+
+/**
+ * True when two copies differ only by a whole number of weeks. Old device data has no save date, so it was
+ * dated from the day it was opened, while the cloud copy has a real save date.
+ */
+export function isSameDataOnOtherDates(a: PersistedDataV4, b: PersistedDataV4): boolean {
+  const fingerprint = getUndatedFingerprint(a)
+  return fingerprint !== null && fingerprint === getUndatedFingerprint(b)
+}
+
 export function decideSync(device: PersistedDataV4, cloud: CloudCopy, base: SyncBase | null, uid: string): SyncDecision {
+  const decision = compareCopies(device, cloud, base, uid)
+  return decision === 'conflict' && cloud.data && isSameDataOnOtherDates(device, cloud.data) ? 'use-cloud-dates' : decision
+}
+
+function compareCopies(device: PersistedDataV4, cloud: CloudCopy, base: SyncBase | null, uid: string): SyncDecision {
   const deviceFingerprint = getFingerprint(device)
   if (cloud.data && getFingerprint(cloud.data) === deviceFingerprint) return 'in-sync'
 

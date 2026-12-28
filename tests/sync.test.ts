@@ -44,6 +44,26 @@ describe('decideSync', () => {
   })
 })
 
+describe('same workouts on other dates', () => {
+  const entry = (weight: string) => ({ setsData: [{ weight, reps: '8' }], notes: '', done: false })
+  const prefilled = { ...defaultMetrics, weight: '83', sleep: '6.5' }
+  const raw = (extra = {}) => ({ version: 2, week: 8, history: { 'week-1-Mon': { Row: entry('40') }, 'week-8-Thu': { Row: entry('45') }, ...extra }, weeklyMetrics: { 1: prefilled }, workoutOverrides: { 'week-1-Tue': { title: 'x', duration: '', exercises: [] } } })
+  const cloud = { data: migratePersistedData(raw(), new Date('2026-07-02T18:00:00')), token: 't1' }
+
+  it('uses the cloud dates when undated device data was dated from today', () => {
+    expect(decideSync(migratePersistedData(raw(), new Date('2026-12-28T14:00:00')), cloud, null, 'me')).toBe('use-cloud-dates')
+  })
+  it('still asks when the device has another workout', () => {
+    const device = migratePersistedData(raw({ 'week-8-Fri': { Row: entry('50') } }), new Date('2026-12-28T14:00:00'))
+    expect(decideSync(device, cloud, null, 'me')).toBe('conflict')
+  })
+  it('still asks when one workout moved on its own', () => {
+    const { 'week-8-Thu': last, ...rest } = raw().history as Record<string, unknown>
+    const device = migratePersistedData({ ...raw(), history: { ...rest, 'week-7-Thu': last } }, new Date('2026-12-28T14:00:00'))
+    expect(decideSync(device, cloud, null, 'me')).toBe('conflict')
+  })
+})
+
 describe('content comparison', () => {
   it('ignores key order, undefined values, blank entries and the selected day', () => {
     const blank = { setsData: [{ weight: '', reps: '' }], notes: '', done: false }
