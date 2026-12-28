@@ -398,13 +398,16 @@ function DailySupportSection({
 
 function ExpandCollapseIcon({ expanded }: { expanded: boolean }) {
   return (
-    <img
-      className="expand-collapse-icon"
-      src={expanded ? 'https://img.icons8.com/color/1200/collapse.jpg' : 'https://img.icons8.com/color/1200/expand.jpg'}
-      alt=""
-      aria-hidden="true"
-      loading="lazy"
-    />
+    <svg className="expand-collapse-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d={expanded ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   )
 }
 
@@ -517,14 +520,19 @@ function ExerciseTrackerCard({
         <>
           <ExerciseGallery exerciseName={exercise.name} />
           {exercise.tip && <p className="muted small-gap">{exercise.tip}</p>}
-          {previousEntry && (
-            <div className={`recommendation-line ${recommendation.tone}`} title={recommendation.detail}>
-              <span className="recommendation-label">
-                {recommendation.tone === 'progress' ? '▲' : recommendation.tone === 'reduce' ? '▼' : '▶'} {recommendation.label}
-              </span>
-              <button type="button" className="text-action" onClick={() => setShowLastPlaceholders((value) => !value)}>
-                Use last
-              </button>
+          {(previousEntry || recommendation.tone === 'progress') && (
+            <div className={`recommendation-line ${recommendation.tone}`}>
+              <div>
+                <span className="recommendation-label">
+                  {recommendation.tone === 'progress' ? '▲' : recommendation.tone === 'reduce' ? '▼' : '▶'} {recommendation.label}
+                </span>
+                <div className="recommendation-detail">{recommendation.detail}</div>
+              </div>
+              {previousEntry && (
+                <button type="button" className="text-action" onClick={() => setShowLastPlaceholders((value) => !value)}>
+                  Use last
+                </button>
+              )}
             </div>
           )}
           {alternatives.length > 0 && (

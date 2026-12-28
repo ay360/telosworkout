@@ -1,38 +1,39 @@
 import type { Exercise, ExerciseInputConfig, FreeEntryExercise, WorkoutDay } from './types'
 
+/**
+ * Upper-body muscles are trained on Tue and Thu, and the side of the hip on Wed and Sat.
+ * Stretches in COMPRESSIVE_HIP_EXERCISES are left out on purpose.
+ */
 export const baseWorkoutTemplates: Record<string, WorkoutDay> = {
   Mon: {
     title: 'Cardio + Core',
-    duration: '30 mins',
-    note: 'Low-impact aerobic work only. Keep it easy enough that the hip and knee feel better, not worse, afterwards.',
+    duration: '40 mins',
+    note: 'Low-impact aerobic work only. Build towards 150 minutes of cardio a week, counting brisk walks.',
     warmup: [
-      { name: 'Hip 90/90 Stretch', sets: 1, reps: '45 sec/side', tip: 'Move gently into range' },
+      { name: 'Cat Stretch', sets: 1, reps: '8 slow', tip: 'Round the back gently, then return to flat' },
     ],
     exercises: [
-      { name: 'Indoor Cycling', sets: 1, reps: '20 mins', tip: 'Steady pace, saddle high enough that the hip never bends deeply' },
-      { name: 'Dead Bug', sets: 2, reps: '10/side', tip: 'Slow and controlled' },
+      { name: 'Indoor Cycling', sets: 1, reps: '25 mins', tip: 'Saddle high so the hip never bends deeply. If the hip stays calm, add 5 mins every 2 weeks, up to 40' },
+      { name: 'Dead Bug', sets: 3, reps: '10/side', tip: 'Slow and controlled' },
       { name: 'Plank', sets: 2, reps: '30–45 sec', tip: 'Neutral spine' },
     ],
     cooldown: [
-      { name: 'Figure 4 Glute Stretch', sets: 1, reps: '30 sec/side', tip: 'Stay easy' },
+      { name: 'Calf Stretch', sets: 1, reps: '30 sec/side', tip: 'Back heel down, knee straight' },
     ],
   },
   Tue: {
-    title: 'Upper Push',
+    title: 'Upper A (Push + Row)',
     duration: '45–60 mins',
     warmup: [
       { name: 'Band Pull-Apart', sets: 2, reps: '12', tip: 'Open the upper back and shoulders' },
-      { name: 'Lateral Raise', sets: 1, reps: '15 light', tip: 'Easy shoulder prep only' },
     ],
     exercises: [
       { name: 'Bench Press', sets: 4, reps: '6–8', tip: 'Feet planted' },
-      { name: 'Incline Dumbbell Press', sets: 3, reps: '8–10', tip: 'Controlled press' },
-      { name: 'Seated Shoulder Press', sets: 3, reps: '8', tip: 'No back arch' },
+      { name: 'Single Arm Dumbbell Row', sets: 3, reps: '8–10/side', tip: 'Brace through bench or rack' },
+      { name: 'Seated Shoulder Press', sets: 3, reps: '8–10', tip: 'No back arch' },
       { name: 'Lateral Raise', sets: 3, reps: '12–15', tip: 'Soft elbows, no swing' },
-      { name: 'Cable Chest Fly', sets: 3, reps: '12', tip: 'Slow squeeze' },
-      { name: 'Triceps Pushdown', sets: 3, reps: '12', tip: 'Elbows tucked' },
-      { name: 'Overhead Tricep Extension', sets: 3, reps: '10–12', tip: 'Full stretch, keep ribs down' },
-      { name: 'Cable Crunch', sets: 3, reps: '12–15', tip: 'Controlled trunk flexion' },
+      { name: 'Triceps Pushdown', sets: 3, reps: '10–12', tip: 'Elbows tucked' },
+      { name: 'Cable Crunch', sets: 3, reps: '12–15', tip: 'Controlled trunk flexion. Log the weight and build it up' },
     ],
     cooldown: [
       { name: 'Doorway Pec Stretch', sets: 2, reps: '30 sec/side', tip: 'Gentle chest opening' },
@@ -42,40 +43,36 @@ export const baseWorkoutTemplates: Record<string, WorkoutDay> = {
   Wed: {
     title: 'Lower (Hip Safe)',
     duration: '45–60 mins',
+    note: 'Mild discomfort is fine. If the hip is worse over the next 24 hours, use less weight next time.',
     warmup: [
       { name: 'Glute Bridge', sets: 1, reps: '12', tip: 'Activation only' },
-      { name: 'Banded Lateral Walk', sets: 1, reps: '10 steps each way', tip: 'Stay low and controlled' },
     ],
     exercises: [
-      { name: 'Leg Press', sets: 4, reps: '10', tip: 'Stop before the hip bends deeply; reduce the load if it aches' },
-      { name: 'Goblet Squat', sets: 3, reps: '8–10', tip: 'Pain-free depth only' },
-      { name: 'Romanian Deadlift', sets: 3, reps: '8', tip: 'Hip hinge' },
-      { name: 'Hip Thrust / Glute Bridge', sets: 3, reps: '10', tip: 'Pause at top' },
-      { name: 'Hip Abductor', sets: 3, reps: '12–15', tip: 'Moderate load, no jerking' },
-      { name: 'Hamstring Curl', sets: 3, reps: '12', tip: 'Smooth tempo' },
-      { name: 'Calf Raise', sets: 3, reps: '12', tip: 'Full range' },
-      { name: 'Side-Lying Leg Raise', sets: 2, reps: '12/side', tip: 'Strict glute med form' },
+      { name: 'Leg Press', sets: 4, reps: '10–12', tip: 'Stop before the hip bends deeply; reduce the load if it aches' },
+      { name: 'Romanian Deadlift', sets: 3, reps: '8–10', tip: 'Hip hinge' },
+      { name: 'Hip Thrust / Glute Bridge', sets: 3, reps: '8–10', tip: 'Pause at top' },
+      { name: 'Hip Abductor', sets: 3, reps: '12–15', tip: 'Slow and controlled. Start with the knees hip-width apart, not together' },
+      { name: 'Hamstring Curl', sets: 3, reps: '10–12', tip: 'Smooth tempo' },
+      { name: 'Calf Raise', sets: 3, reps: '12–15', tip: 'Full range' },
     ],
     cooldown: [
-      { name: 'Hip 90/90 Stretch', sets: 1, reps: '45 sec/side', tip: 'Breathe into rotation' },
-      { name: 'Figure 4 Glute Stretch', sets: 1, reps: '30 sec/side', tip: 'Keep it easy' },
-      { name: 'Foam Roll - ITB / Glutes', sets: 1, reps: '2–3 mins', tip: 'Glutes and TFL only; stay off the bony point at the side of the hip' },
+      { name: 'Calf Stretch', sets: 1, reps: '30 sec/side', tip: 'Back heel down, knee straight' },
+      { name: 'Cat Stretch', sets: 1, reps: '8 slow', tip: 'Round the back gently, then return to flat' },
     ],
   },
   Thu: {
-    title: 'Upper Pull + Arms',
+    title: 'Upper B (Pull + Incline)',
     duration: '45–60 mins',
     warmup: [
-      { name: 'Seated Cable Row', sets: 1, reps: '12 light', tip: 'Prime the pull pattern with clean scapular movement' },
-      { name: 'Lat Pulldown', sets: 1, reps: '12 light', tip: 'Prime the pull pattern' },
+      { name: 'Band Pull-Apart', sets: 2, reps: '12', tip: 'Open the upper back and shoulders' },
     ],
     exercises: [
       { name: 'Lat Pulldown', sets: 4, reps: '8–10', tip: 'Chest up' },
-      { name: 'Single Arm Dumbbell Row', sets: 3, reps: '10/side', tip: 'Brace through bench or rack' },
-      { name: 'Seated Cable Row', sets: 3, reps: '10', tip: 'No swinging' },
-      { name: 'Face Pull', sets: 3, reps: '12', tip: 'Pull high' },
-      { name: 'Dumbbell Curl', sets: 3, reps: '10', tip: 'Strict reps' },
-      { name: 'Hammer Curl', sets: 3, reps: '10', tip: 'Control lowering' },
+      { name: 'Incline Dumbbell Press', sets: 3, reps: '8–10', tip: 'Controlled press' },
+      { name: 'Seated Cable Row', sets: 3, reps: '10–12', tip: 'No swinging' },
+      { name: 'Face Pull', sets: 2, reps: '12–15', tip: 'Pull high' },
+      { name: 'Dumbbell Curl', sets: 3, reps: '10–12', tip: 'Strict reps' },
+      { name: 'Overhead Tricep Extension', sets: 2, reps: '10–12', tip: 'Full stretch, keep ribs down' },
       { name: 'Bicycle Crunch', sets: 2, reps: '20 total', tip: 'Slow twist, no neck pull' },
     ],
     cooldown: [
@@ -86,30 +83,36 @@ export const baseWorkoutTemplates: Record<string, WorkoutDay> = {
   Fri: {
     title: 'Rest',
     duration: '',
-    note: 'No loaded training. Walking and gentle mobility only if it helps you feel looser.',
+    note: 'No loaded training. An easy walk counts towards your weekly cardio.',
     exercises: [],
   },
   Sat: {
-    title: 'Mobility + Recovery',
-    duration: '30 mins',
-    note: 'Keep Saturday restorative. This should leave the hip calmer for the next week, not fatigued.',
+    title: 'Hip Strength + Cardio',
+    duration: '40–45 mins',
+    note: 'Short and light. Leave out the strength work if the hip is still sore from Wednesday.',
     exercises: [
-      { name: 'Indoor Cycling', sets: 1, reps: '20 mins', tip: 'Easy to moderate pace, saddle high' },
-      { name: 'Hip 90/90 Stretch', sets: 2, reps: '45 sec/side', tip: 'Stay upright and breathe' },
-      { name: 'Pigeon Pose', sets: 2, reps: '30 sec/side', tip: 'Gentle only, no forcing' },
-      { name: 'Foam Roll - ITB / Glutes', sets: 1, reps: '3–4 mins', tip: 'Glutes and TFL only; stay off the bony point at the side of the hip' },
+      { name: 'Indoor Cycling', sets: 1, reps: '25 mins', tip: 'Easy to moderate, saddle high. If the hip stays calm, add 5 mins every 2 weeks, up to 40' },
+      { name: 'Side-Lying Leg Raise', sets: 3, reps: '10–12/side', tip: 'Pillow between the knees so the top leg never drops across. If lying on one side hurts, swap this exercise' },
+      { name: 'Banded Lateral Walk', sets: 2, reps: '10 steps each way', tip: 'Small steps; keep the feet at least hip-width apart' },
+      { name: 'Goblet Squat', sets: 2, reps: '10–12', tip: 'Light, pain-free depth only' },
     ],
     cooldown: [
-      { name: 'Figure 4 Glute Stretch', sets: 1, reps: '30 sec/side', tip: 'Gentle only' },
+      { name: 'Calf Stretch', sets: 1, reps: '30 sec/side', tip: 'Back heel down, knee straight' },
+      { name: 'Upper Back Stretch', sets: 1, reps: '30 sec', tip: 'Reach forward and spread the shoulder blades' },
     ],
   },
   Sun: {
     title: 'Rest',
     duration: '',
-    note: 'Full rest day. If stiff from driving or church, do a few minutes of mobility rather than a workout.',
+    note: 'Full rest day. If stiff from sitting, take a short walk or do the daily hip routine.',
     exercises: [],
   },
 }
+
+/** These can press the outer-hip tendon against the bone, so the app never plans or suggests them. */
+export const COMPRESSIVE_HIP_EXERCISES = new Set([
+  'Figure 4 Glute Stretch', 'Pigeon Pose', 'Hip 90/90 Stretch', 'Foam Roll - ITB / Glutes',
+])
 
 /** Shown every day, including rest days, and kept separate from the day's plan. */
 export const dailyHipRoutine: Exercise[] = [
@@ -152,7 +155,7 @@ export const supportOnlyExercises: FreeEntryExercise[] = [
 
 const PLANNED_LEG_EXERCISE_NAMES = new Set([
   'Leg Press', 'Goblet Squat', 'Romanian Deadlift', 'Hip Thrust / Glute Bridge',
-  'Hip Abductor', 'Hamstring Curl', 'Calf Raise', 'Side-Lying Leg Raise',
+  'Hip Abductor', 'Hamstring Curl', 'Calf Raise', 'Side-Lying Leg Raise', 'Banded Lateral Walk',
 ])
 
 const plannedExerciseEntries: FreeEntryExercise[] = Object.values(baseWorkoutTemplates).flatMap((template) =>
@@ -178,16 +181,18 @@ export const libraryExerciseEntries: FreeEntryExercise[] = [
   { name: 'Hip Thrust / Glute Bridge', category: 'Legs', sets: 3, reps: '10', tip: 'Pause at top', goalTags: ['Bulk'] },
   { name: 'Banded Lateral Walk', category: 'Mobility', sets: 2, reps: '10 steps each way', tip: 'Stay low' },
   { name: 'Side-Lying Leg Raise', category: 'Legs', sets: 2, reps: '12/side', tip: 'Strict glute med form' },
-  { name: 'Hip 90/90 Stretch', category: 'Stretches', sets: 2, reps: '45 sec/side', tip: 'Move gently into range' },
-  { name: 'Pigeon Pose', category: 'Stretches', sets: 2, reps: '30 sec/side', tip: 'Gentle only' },
-  { name: 'Foam Roll - ITB / Glutes', category: 'Mobility', sets: 1, reps: '3–4 mins', tip: 'Glutes and TFL only' },
+  { name: 'Hip 90/90 Stretch', category: 'Stretches', sets: 2, reps: '45 sec/side', tip: 'Not advised for outer-hip tendon pain unless a physio okays it' },
+  { name: 'Pigeon Pose', category: 'Stretches', sets: 2, reps: '30 sec/side', tip: 'Not advised for outer-hip tendon pain unless a physio okays it' },
+  { name: 'Foam Roll - ITB / Glutes', category: 'Mobility', sets: 1, reps: '3–4 mins', tip: 'Not advised for outer-hip tendon pain unless a physio okays it' },
   { name: 'Hip Flexor Stretch', category: 'Stretches', sets: 2, reps: '30 sec/side', tip: 'Pelvis tucked' },
-  { name: 'Figure 4 Glute Stretch', category: 'Stretches', sets: 2, reps: '30 sec/side', tip: 'Gentle stretch' },
+  { name: 'Figure 4 Glute Stretch', category: 'Stretches', sets: 2, reps: '30 sec/side', tip: 'Not advised for outer-hip tendon pain unless a physio okays it' },
   { name: 'Pelvic Tilt', category: 'Mobility', sets: 1, reps: '10 slow', tip: 'Small, controlled movement' },
   { name: 'Bent-Knee Fall-Out', category: 'Mobility', sets: 1, reps: '10/side', tip: 'Keep the pelvis still' },
   { name: 'Lying Hamstring Stretch', category: 'Stretches', sets: 1, reps: '30 sec/side', tip: 'Knee slightly bent, gentle range' },
   { name: 'Single-Leg RDL', category: 'Legs', sets: 2, reps: '8/side', tip: 'Balance and hinge' },
   // ---- Bulk-focused additions (heavy, low-impact, hip-safe) ----
+  { name: 'Cable Chest Fly', category: 'Strength', sets: 3, reps: '12', tip: 'Slow squeeze' },
+  { name: 'Hammer Curl', category: 'Strength', sets: 3, reps: '10', tip: 'Control lowering' },
   { name: 'Machine Chest Press', category: 'Strength', sets: 3, reps: '8–10', tip: 'Seated and supported, no hip strain', goalTags: ['Bulk'] },
   { name: 'Close-Grip Bench Press', category: 'Strength', sets: 3, reps: '8', tip: 'Elbows tucked, triceps focus', goalTags: ['Bulk'] },
   { name: 'Chest-Supported Row', category: 'Strength', sets: 3, reps: '8–10', tip: 'Chest on pad protects the lower back and hip', goalTags: ['Bulk'] },
@@ -284,11 +289,11 @@ export const EXERCISE_ALTERNATIVES: Record<string, string[]> = {
   'Glute Bridge': ['Hip Thrust / Glute Bridge', 'Banded Lateral Walk', 'Side-Lying Leg Raise'],
   'Banded Lateral Walk': ['Hip Abductor', 'Side-Lying Leg Raise', 'Glute Bridge'],
   'Single-Leg RDL': ['Romanian Deadlift', 'Glute Bridge', 'Hamstring Curl'],
-  'Hip 90/90 Stretch': ['Figure 4 Glute Stretch', 'Hip Flexor Stretch', 'Pigeon Pose'],
-  'Pigeon Pose': ['Figure 4 Glute Stretch', 'Hip 90/90 Stretch', 'Hip Flexor Stretch'],
-  'Foam Roll - ITB / Glutes': ['Figure 4 Glute Stretch', 'Hip 90/90 Stretch'],
-  'Hip Flexor Stretch': ['Hip 90/90 Stretch', 'Pigeon Pose', 'Figure 4 Glute Stretch'],
-  'Figure 4 Glute Stretch': ['Pigeon Pose', 'Hip 90/90 Stretch', 'Hip Flexor Stretch'],
+  'Hip 90/90 Stretch': ['Bent-Knee Fall-Out', 'Hip Flexor Stretch', 'Cat Stretch'],
+  'Pigeon Pose': ['Bent-Knee Fall-Out', 'Hip Flexor Stretch', 'Glute Bridge'],
+  'Foam Roll - ITB / Glutes': ['Glute Bridge', 'Bent-Knee Fall-Out'],
+  'Hip Flexor Stretch': ['Standing Hip Flexor Stretch', 'Side-Lying Quad Stretch'],
+  'Figure 4 Glute Stretch': ['Glute Bridge', 'Bent-Knee Fall-Out', 'Hip Flexor Stretch'],
   'Band Pull-Apart': ['Face Pull', 'Cross-Body Rear Delt Stretch'],
   'Doorway Pec Stretch': ['Cable Chest Fly', 'Overhead Tricep Stretch'],
   'Overhead Tricep Stretch': ['Overhead Tricep Extension', 'Triceps Pushdown'],
@@ -475,6 +480,8 @@ export const EXERCISE_INPUT_CONFIG: Record<string, ExerciseInputConfig> = {
     secondaryLabel: 'Reps',
   },
   'Cable Crunch': {
+    primaryLabel: 'Cable weight',
+    primaryPlaceholder: 'kg',
     secondaryLabel: 'Reps',
   },
   'Ab Rollout': {
@@ -540,7 +547,6 @@ export const NO_PRIMARY_INPUT_EXERCISES = new Set([
   'Dead Bug',
   'Plank',
   'Hanging Knee Raise',
-  'Cable Crunch',
   'Ab Rollout',
   'Bicycle Crunch',
   'Glute Bridge',

@@ -1,4 +1,6 @@
-const CACHE_NAME = 'hipsafe-pwa-v4'
+const CACHE_NAME = 'hipsafe-pwa-v5'
+// Every file is static, so a saved copy is right whatever headers the request carries.
+const MATCH = { ignoreVary: true }
 const APP_SHELL = [
   './',
   './manifest.webmanifest',
@@ -7,6 +9,29 @@ const APP_SHELL = [
   './apple-touch-icon.png',
   './favicon-32.png',
 ]
+
+/** Saves any listed file that isn't stored yet. A failed download is retried on the next visit. */
+async function saveOfflineFiles() {
+  try {
+    const response = await fetch('./offline-files.json', { cache: 'no-cache' })
+    if (!response.ok) return
+    const files = await response.json()
+    const cache = await caches.open(CACHE_NAME)
+    const saveNext = async () => {
+      while (files.length > 0) {
+        const file = `./${files.shift()}`
+        if (!(await cache.match(file, MATCH))) await cache.add(file).catch(() => {})
+      }
+    }
+    await Promise.all(Array.from({ length: 4 }, saveNext))
+  } catch {
+    // Offline or interrupted: the next visit carries on from here.
+  }
+}
+
+self.addEventListener('message', (event) => {
+  if (event.data === 'save-offline-files') event.waitUntil(saveOfflineFiles())
+})
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)))
@@ -39,10 +64,10 @@ self.addEventListener('fetch', (event) => {
         return response
       })
       .catch(async () => {
-        const cached = await caches.match(event.request)
+        const cached = await caches.match(event.request, MATCH)
         if (cached) return cached
         if (isNavigationRequest) {
-          return caches.match('./')
+          return caches.match('./', MATCH)
         }
         throw new Error('Network unavailable and no cached response found.')
       })

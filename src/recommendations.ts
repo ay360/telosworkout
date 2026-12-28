@@ -1,6 +1,7 @@
 import { hasExerciseContent, isExerciseComplete } from './entries'
 import {
   CARDIO_NAME_PATTERN,
+  COMPRESSIVE_HIP_EXERCISES,
   EXERCISE_ALTERNATIVES,
   FREE_ENTRY_EXERCISES,
   baseWorkoutTemplates,
@@ -77,6 +78,7 @@ export function getActionableExerciseAlternatives(exerciseName: string, existing
   return Array.from(new Set(candidates))
     .filter((exercise) => exercise.name !== exerciseName)
     .filter((exercise) => !existingNames.has(exercise.name))
+    .filter((exercise) => !COMPRESSIVE_HIP_EXERCISES.has(exercise.name))
     .filter((exercise) => Boolean(findExerciseDefinition(exercise.name)))
     .slice(0, 4)
     .map((exercise) => exercise.name)
@@ -94,12 +96,50 @@ export function getSwapOptionsForExercise(exercise: Exercise, existingExerciseNa
   return Array.from(new Set([...restoreOption, ...comparableOptions])).slice(0, 5)
 }
 
+function parseNumber(value: string) {
+  const match = value.replace(',', '.').match(/\d+(?:\.\d+)?/)
+  return match ? Number(match[0]) : null
+}
+
+/** Top of a rep target such as "8–10/side". Null for times, distances and steps. */
+export function getTargetReps(reps: string) {
+  const match = reps.trim().match(/^(\d+)(?:\s*[–-]\s*(\d+))?(?:\s*(?:\/side|total|slow))?$/)
+  return match ? Number(match[2] ?? match[1]) : null
+}
+
+/** Whether every planned set reached the top of the rep target, at one weight. */
+export function getRepTargetResult(exercise: Exercise, entry: ExerciseEntry) {
+  const target = getTargetReps(exercise.reps)
+  if (!target || !getExerciseInputConfig(exercise.name).primaryLabel) return null
+
+  const sets = entry.setsData
+    .map((set) => ({ weight: parseNumber(set.weight), reps: parseNumber(set.reps) }))
+    .filter((set): set is { weight: number, reps: number } => set.weight !== null && set.reps !== null)
+  if (sets.length < exercise.sets) return null
+
+  const weight = Math.max(...sets.map((set) => set.weight))
+  const setsAtTarget = sets.filter((set) => set.weight === weight && set.reps >= target).length
+  return { target, weight, hit: setsAtTarget >= exercise.sets }
+}
+
 export function getExerciseRecommendation(
   exercise: Exercise,
   currentEntry: ExerciseEntry,
   previousEntry: ExerciseEntry | null,
 ): ExerciseRecommendation {
   const alternatives = getExerciseAlternatives(exercise.name)
+  const hipNote = getExerciseCategory(exercise.name) === 'Legs' ? ' Only go up if the hip was calm for 24 hours afterwards.' : ''
+
+  // Once today's sets are in, say what to do next time.
+  const today = getRepTargetResult(exercise, currentEntry)
+  if (today?.hit && !hasPainSignal(currentEntry) && !hasHardSignal(currentEntry)) {
+    return {
+      label: 'Add weight next time',
+      detail: `You hit ${today.target} reps on every set at ${today.weight} kg. Go up one small step next time.${hipNote}`,
+      tone: 'progress',
+      alternatives,
+    }
+  }
 
   if (!previousEntry) {
     return {
@@ -124,6 +164,24 @@ export function getExerciseRecommendation(
     return {
       label: 'Repeat last effort',
       detail: 'Last session was hard or incomplete. Keep the same target before progressing.',
+      tone: 'hold',
+      alternatives,
+    }
+  }
+
+  const last = getRepTargetResult(exercise, previousEntry)
+  if (last?.hit) {
+    return {
+      label: 'Add weight today',
+      detail: `Last time you hit ${last.target} reps on every set at ${last.weight} kg. Go up one small step.${hipNote}`,
+      tone: 'progress',
+      alternatives,
+    }
+  }
+  if (last) {
+    return {
+      label: `Stay at ${last.weight} kg`,
+      detail: `Aim for ${last.target} reps on all ${exercise.sets} sets at ${last.weight} kg, then add weight.`,
       tone: 'hold',
       alternatives,
     }
