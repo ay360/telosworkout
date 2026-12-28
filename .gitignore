@@ -74,5 +74,8 @@ dist/
 .env.*
 !.env.example
 
+# Exported workout backups (personal data)
+hipsafe-fitness-backup*.json
+
 # dataconnect generated files
 .dataconnect

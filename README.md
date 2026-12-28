@@ -18,6 +18,7 @@ A React + Vite progressive web app for tracking workouts, core work, hip recover
 - Browser storage is always saved first on each device.
 - Each device remembers what it last synced, and compares the device and cloud copies on sign-in, when the app regains focus, and when the connection returns.
 - If only one copy changed, that copy is used.
+- If both hold the same workouts but whole weeks apart, the cloud's dates are used. Early versions stored no save date, so old device data could be re-dated.
 - If both changed, the app asks which to keep. The other copy is stored on the device (last 3) and can be exported from the account menu.
 - Uploads run in a transaction, so a device can't overwrite changes it hasn't seen.
 - Copies are kept or replaced whole; individual workouts are not merged.

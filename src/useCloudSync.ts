@@ -101,7 +101,16 @@ export function useCloudSync(
         return
       }
 
-      const decision = decideSync(dataRef.current, cloud, baseRef.current, uid)
+      let decision = decideSync(dataRef.current, cloud, baseRef.current, uid)
+      if (decision === 'use-cloud-dates') {
+        try {
+          setReplacedCopies(saveReplacedCopy('device', dataRef.current))
+        } catch (error) {
+          // Without a backup, leave the choice to the user.
+          console.error(error)
+          decision = 'conflict'
+        }
+      }
       if (decision === 'conflict') {
         setConflictCloud(cloud)
         setPhase('conflict')
@@ -110,10 +119,10 @@ export function useCloudSync(
         return
       }
 
-      if (decision === 'load-cloud' && cloud.data) {
+      if ((decision === 'load-cloud' || decision === 'use-cloud-dates') && cloud.data) {
         applyDataRef.current(cloud.data)
         setBase({ uid, fingerprint: getFingerprint(cloud.data), knownTokens: [cloud.token] })
-        setSyncStatus('Cloud data loaded')
+        setSyncStatus(decision === 'use-cloud-dates' ? 'Workout dates corrected from the cloud copy' : 'Cloud data loaded')
       } else if (decision === 'in-sync') {
         setBase({ uid, fingerprint: getFingerprint(dataRef.current), knownTokens: [cloud.token] })
         setSyncStatus(`Firebase synced ${formatNow()}`)
