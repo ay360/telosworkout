@@ -4,7 +4,7 @@ A React + Vite progressive web app for tracking workouts, core work, hip recover
 
 ## What is included
 - Local autosave in the browser
-- Stable versioned storage (`hipsafe-fitness-tracker-v2`)
+- Versioned storage: data format v4, under the original `hipsafe-fitness-tracker-v2` key so existing data is kept
 - Google sign-in with Firebase Auth
 - Remote sync to Cloud Firestore
 - Firebase Hosting config
@@ -15,11 +15,12 @@ A React + Vite progressive web app for tracking workouts, core work, hip recover
 - Installable PWA manifest
 
 ## Sync model
-- Local browser storage is always the safety net on each device.
-- After Google sign-in, the app loads your remote Firestore copy if one exists.
-- If no remote copy exists yet, it uploads your local copy.
-- After that, changes autosave locally and sync to Firestore.
-- Conflict mode is currently **last saved copy wins**.
+- Browser storage is always saved first on each device.
+- Each device remembers what it last synced, and compares the device and cloud copies on sign-in, when the app regains focus, and when the connection returns.
+- If only one copy changed, that copy is used.
+- If both changed, the app asks which to keep. The other copy is stored on the device (last 3) and can be exported from the account menu.
+- Uploads run in a transaction, so a device can't overwrite changes it hasn't seen.
+- Copies are kept or replaced whole; individual workouts are not merged.
 
 ## Before first deploy in Firebase Console
 1. Enable **Authentication > Google**.
@@ -39,6 +40,18 @@ Preview portal:
 ```bash
 # after npm run dev
 open http://localhost:5173/?preview=1
+```
+
+## Tests
+```bash
+npm test
+```
+
+To try sign-in and sync without touching production (needs Java):
+```bash
+firebase emulators:start --only auth,firestore --project demo-telos
+# in a second terminal
+VITE_USE_EMULATORS=1 VITE_FIREBASE_PROJECT_ID=demo-telos npm run dev
 ```
 
 ## Build
