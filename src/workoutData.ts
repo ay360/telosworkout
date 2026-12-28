@@ -123,12 +123,31 @@ export const dailyHipRoutine: Exercise[] = [
 /** Includes rowing so earlier logs still count as cardio. */
 export const CARDIO_NAME_PATTERN = /Rowing|Incline Walk|Indoor Cycling/i
 
+/** Extra stretches to browse in the library or add to any day. */
+export const stretchLibrary: FreeEntryExercise[] = [
+  { name: 'Standing Hip Flexor Stretch', category: 'Stretches', sets: 1, reps: '30 sec/side', tip: 'Short split stance, pelvis tucked, back heel up' },
+  { name: 'Side-Lying Quad Stretch', category: 'Stretches', sets: 1, reps: '30 sec/side', tip: 'Lie on the comfortable side and draw the heel back gently' },
+  { name: 'Seated Hamstring Stretch', category: 'Stretches', sets: 1, reps: '30 sec/side', tip: 'Reach with a long back; stop before the hip pinches' },
+  { name: 'Calf Stretch', category: 'Stretches', sets: 1, reps: '30 sec/side', tip: 'Back heel down, knee straight' },
+  { name: 'Soleus Stretch', category: 'Stretches', sets: 1, reps: '30 sec/side', tip: 'Both knees slightly bent, back heel down' },
+  { name: 'Single Knee-to-Chest', category: 'Stretches', sets: 1, reps: '20 sec/side', tip: 'Only as far as is comfortable; skip if the front of the hip pinches' },
+  { name: "Child's Pose", category: 'Stretches', sets: 1, reps: '30 sec', tip: 'Sit back only as far as the hips allow' },
+  { name: 'Cat Stretch', category: 'Stretches', sets: 1, reps: '8 slow', tip: 'Round the back gently, then return to flat' },
+  { name: 'Seated Spinal Stretch', category: 'Stretches', sets: 1, reps: '20 sec/side', tip: 'Slow side bend, both hips stay on the chair' },
+  { name: 'Standing Trunk Rotation', category: 'Stretches', sets: 1, reps: '8/side', tip: 'Turn from the ribs, keep the hips facing forward' },
+  { name: 'Upper Back Stretch', category: 'Stretches', sets: 1, reps: '30 sec', tip: 'Reach forward and spread the shoulder blades' },
+  { name: 'Side Neck Stretch', category: 'Stretches', sets: 1, reps: '20 sec/side', tip: 'Light hand pressure, shoulders relaxed' },
+  { name: 'Standing Biceps Stretch', category: 'Stretches', sets: 1, reps: '30 sec', tip: 'Hands clasped behind you, lift gently' },
+  { name: 'Forearm Stretch', category: 'Stretches', sets: 1, reps: '30 sec', tip: 'Palms down, lean back slowly' },
+  { name: 'Shoulder Circles', category: 'Stretches', sets: 1, reps: '10 each way', tip: 'Slow, easy circles' },
+]
+
 export const supportOnlyExercises: FreeEntryExercise[] = [
   { name: 'Band Pull-Apart', category: 'Mobility', sets: 2, reps: '12', tip: 'Upper-back activation' },
-  { name: 'Doorway Pec Stretch', category: 'Mobility', sets: 2, reps: '30 sec/side', tip: 'Gentle chest stretch' },
-  { name: 'Overhead Tricep Stretch', category: 'Mobility', sets: 2, reps: '30 sec/side', tip: 'Easy range only' },
-  { name: 'Lat Stretch', category: 'Mobility', sets: 2, reps: '30 sec/side', tip: 'Reach and breathe' },
-  { name: 'Cross-Body Rear Delt Stretch', category: 'Mobility', sets: 2, reps: '30 sec/side', tip: 'Keep shoulder down' },
+  { name: 'Doorway Pec Stretch', category: 'Stretches', sets: 2, reps: '30 sec/side', tip: 'Gentle chest stretch' },
+  { name: 'Overhead Tricep Stretch', category: 'Stretches', sets: 2, reps: '30 sec/side', tip: 'Easy range only' },
+  { name: 'Lat Stretch', category: 'Stretches', sets: 2, reps: '30 sec/side', tip: 'Reach and breathe' },
+  { name: 'Cross-Body Rear Delt Stretch', category: 'Stretches', sets: 2, reps: '30 sec/side', tip: 'Keep shoulder down' },
 ]
 
 const PLANNED_LEG_EXERCISE_NAMES = new Set([
@@ -159,14 +178,14 @@ export const libraryExerciseEntries: FreeEntryExercise[] = [
   { name: 'Hip Thrust / Glute Bridge', category: 'Legs', sets: 3, reps: '10', tip: 'Pause at top', goalTags: ['Bulk'] },
   { name: 'Banded Lateral Walk', category: 'Mobility', sets: 2, reps: '10 steps each way', tip: 'Stay low' },
   { name: 'Side-Lying Leg Raise', category: 'Legs', sets: 2, reps: '12/side', tip: 'Strict glute med form' },
-  { name: 'Hip 90/90 Stretch', category: 'Mobility', sets: 2, reps: '45 sec/side', tip: 'Move gently into range' },
-  { name: 'Pigeon Pose', category: 'Mobility', sets: 2, reps: '30 sec/side', tip: 'Gentle only' },
+  { name: 'Hip 90/90 Stretch', category: 'Stretches', sets: 2, reps: '45 sec/side', tip: 'Move gently into range' },
+  { name: 'Pigeon Pose', category: 'Stretches', sets: 2, reps: '30 sec/side', tip: 'Gentle only' },
   { name: 'Foam Roll - ITB / Glutes', category: 'Mobility', sets: 1, reps: '3–4 mins', tip: 'Glutes and TFL only' },
-  { name: 'Hip Flexor Stretch', category: 'Mobility', sets: 2, reps: '30 sec/side', tip: 'Pelvis tucked' },
-  { name: 'Figure 4 Glute Stretch', category: 'Mobility', sets: 2, reps: '30 sec/side', tip: 'Gentle stretch' },
+  { name: 'Hip Flexor Stretch', category: 'Stretches', sets: 2, reps: '30 sec/side', tip: 'Pelvis tucked' },
+  { name: 'Figure 4 Glute Stretch', category: 'Stretches', sets: 2, reps: '30 sec/side', tip: 'Gentle stretch' },
   { name: 'Pelvic Tilt', category: 'Mobility', sets: 1, reps: '10 slow', tip: 'Small, controlled movement' },
   { name: 'Bent-Knee Fall-Out', category: 'Mobility', sets: 1, reps: '10/side', tip: 'Keep the pelvis still' },
-  { name: 'Lying Hamstring Stretch', category: 'Mobility', sets: 1, reps: '30 sec/side', tip: 'Knee slightly bent, gentle range' },
+  { name: 'Lying Hamstring Stretch', category: 'Stretches', sets: 1, reps: '30 sec/side', tip: 'Knee slightly bent, gentle range' },
   { name: 'Single-Leg RDL', category: 'Legs', sets: 2, reps: '8/side', tip: 'Balance and hinge' },
   // ---- Bulk-focused additions (heavy, low-impact, hip-safe) ----
   { name: 'Machine Chest Press', category: 'Strength', sets: 3, reps: '8–10', tip: 'Seated and supported, no hip strain', goalTags: ['Bulk'] },
@@ -193,6 +212,7 @@ export const libraryExerciseEntries: FreeEntryExercise[] = [
   { name: 'Cable Woodchop', category: 'Core', sets: 3, reps: '10/side', tip: 'Rotate through the trunk, hips stay quiet', goalTags: ['Cut'] },
   { name: 'Step-Ups (Low Box)', category: 'Legs', sets: 3, reps: '10/side', tip: 'Low box only, push through the heel, no jump down', goalTags: ['Cut'] },
   ...supportOnlyExercises,
+  ...stretchLibrary,
 ]
 
 export function uniqueExercisesByName(exercises: FreeEntryExercise[]) {
@@ -205,8 +225,9 @@ export function uniqueExercisesByName(exercises: FreeEntryExercise[]) {
 }
 
 export const FREE_ENTRY_EXERCISES: FreeEntryExercise[] = uniqueExercisesByName([
-  ...plannedExerciseEntries,
+  // Library entries come first because they have the right category and goal tags.
   ...libraryExerciseEntries,
+  ...plannedExerciseEntries,
 ])
 
 export const EXERCISE_ALTERNATIVES: Record<string, string[]> = {
@@ -510,6 +531,7 @@ export const EXERCISE_INPUT_CONFIG: Record<string, ExerciseInputConfig> = {
   'Figure 4 Glute Stretch': {
     secondaryLabel: 'Time',
   },
+  ...Object.fromEntries(stretchLibrary.map((item) => [item.name, { secondaryLabel: 'Time / reps' }])),
 }
 
 export const NO_PRIMARY_INPUT_EXERCISES = new Set([
@@ -537,6 +559,7 @@ export const NO_PRIMARY_INPUT_EXERCISES = new Set([
   'Pelvic Tilt',
   'Bent-Knee Fall-Out',
   'Lying Hamstring Stretch',
+  ...stretchLibrary.map((item) => item.name),
 ])
 
 export function getExerciseInputConfig(exerciseName: string): ExerciseInputConfig {

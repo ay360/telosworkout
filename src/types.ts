@@ -62,7 +62,7 @@ export type Goal = 'Maintain' | 'Cut' | 'Bulk'
 
 export type FreeEntryExercise = {
   name: string
-  category: 'Strength' | 'Cardio' | 'Core' | 'Mobility' | 'Legs'
+  category: 'Strength' | 'Cardio' | 'Core' | 'Mobility' | 'Stretches' | 'Legs'
   sets: number
   reps: string
   tip?: string
